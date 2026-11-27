@@ -14,13 +14,118 @@ const { round } = util;
 // store info about the experiment session:
 let expName = 'magic_vkr';  // from the Builder filename that created this script
 let expInfo = {
-    'имя|req': '',
     'пол|req': ['женский', 'мужской', 'не указывать'],
     'возраст|req': '',
 };
 let PILOTING = util.getUrlParameters().has('__pilotToken');
 
 // Start code blocks for 'Before Experiment'
+(function () {
+  var LS_DONE = 'magic_vkr_done', LS_PEND = 'magic_vkr_pending';
+  var CHANNEL = "t.me/+6Szudf6yWD5kMTcy";
+  var CONTACT = "@politgoo";
+  var lsGet = function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } };
+  var lsSet = function (k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) {} };
+  var lsDel = function (k) { try { window.localStorage.removeItem(k); } catch (e) {} };
+  var qs = ''; try { qs = window.location.search || ''; } catch (e) {}
+  if (/[?&]reset=1(&|$)/.test(qs)) { lsDel(LS_DONE); lsDel(LS_PEND); lsDel('magic_vkr_hist'); lsDel('magic_vkr_minor'); }
+  var box = null;
+  var show = function (html) {
+    if (!box) {
+      box = document.createElement('div'); box.id = 'magic_gate';
+      box.setAttribute('style', 'position:fixed;left:0;top:0;right:0;bottom:0;background:#626262;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:20px;line-height:1.5;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;z-index:9999;overflow:auto;');
+      document.body.appendChild(box);
+    }
+    box.innerHTML = '<div style="max-width:660px;">' + html + '</div>';
+  };
+  var fmt = function (c) { c = String(c || ''); return c.slice(0, 3) + ' ' + c.slice(3); };
+  var base = ''; try { base = window.location.origin + window.location.pathname; } catch (e) {}
+  var link = '<a href="https://' + CHANNEL + '" target="_blank" rel="noopener" style="color:#ffffff;">' + CHANNEL + '</a>';
+  var showCode = function (c) {
+    show('<p>Спасибо за участие в исследовании! Ответы сохранены.</p>'
+      + '<p style="margin-bottom:0;">Ваш код участника</p>'
+      + '<p id="magic_code" style="font-size:52px;letter-spacing:4px;color:#ffd700;margin:4px 0 16px 0;">' + fmt(c) + '</p>'
+      + '<p>Сохраните этот код. По нему проводится розыгрыш среди участников исследования, а правила и итоги публикуются в Telegram-канале ' + link + '</p>'
+      + '<p>На этом компьютере исследование может пройти и другой человек. Для этого нужно открыть <a href="' + base + '" style="color:#ffffff;">ссылку исследования</a> заново. Один человек проходит исследование один раз.</p>'
+      + '<p>Пожалуйста, не рассказывайте о его содержании тем, кто ещё может его пройти.</p>');
+  };
+  var ua = window.navigator.userAgent || '';
+  var mobile = /Android|iPhone|iPad|iPod|Windows Phone|IEMobile|Opera Mini|Mobi/i.test(ua) || (/Macintosh/i.test(ua) && (window.navigator.maxTouchPoints || 0) > 1);
+  var done = []; try { done = JSON.parse(lsGet(LS_DONE) || '[]'); } catch (e) { done = []; }
+  if (Object.prototype.toString.call(done) !== '[object Array]') { done = done ? [done] : []; }
+  var pend = null; try { pend = JSON.parse(lsGet(LS_PEND) || 'null'); } catch (e) { pend = null; }
+  if (pend && pend.b) {
+    window.MAGIC_GATE = 'pending';
+    var send = function () {
+      show('<p>Отправляем ответы вашего прошлого прохождения. Пожалуйста, не закрывайте вкладку.</p>');
+      fetch('https://pipe.jspsych.org/api/data', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: '*/*' }, body: pend.b })
+        .then(function (r) { return r.json().then(function (d) { return [r.status, d]; }, function () { return [r.status, {}]; }); })
+        .then(function (res) {
+          var st = res[0], d = res[1] || {};
+          if (st === 201 || st === 202 || d.error === 'FILE_EXISTS') { done.push({ k: pend.k || '', c: pend.c, t: Date.now() }); lsSet(LS_DONE, JSON.stringify(done)); lsDel(LS_PEND); showCode(pend.c); }
+          else { fail(d.error || ('HTTP ' + st)); }
+        })
+        .catch(function () { fail(''); });
+    };
+    var fail = function (err) {
+      show((err ? '<p>Сервер не принял ответы вашего прошлого прохождения (ошибка: ' + String(err).replace(/[^A-Za-z0-9_ ]/g, '') + '). Пожалуйста, напишите об этом исследователю в Telegram: ' + CONTACT + '</p>'
+                : '<p>Не удалось отправить ответы вашего прошлого прохождения: нет связи с сервером.</p><p>Проверьте подключение к интернету и нажмите кнопку.</p>')
+        + '<p><button id="magic_retry" style="font-size:20px;padding:10px 22px;cursor:pointer;">Отправить ещё раз</button></p>');
+      var b = document.getElementById('magic_retry'); if (b) { b.onclick = send; }
+    };
+    send(); return;
+  }
+  if (/[?&]done=1(&|$)/.test(qs)) {
+    // код берётся из записи браузера; если хранилище недоступно, из адреса, куда его дописал последний экран
+    var cm = qs.match(/[?&]c=([0-9]{6})(&|$)/);
+    var last = (done.length && done[done.length - 1].c) ? String(done[done.length - 1].c) : (cm ? cm[1] : '');
+    if (last) { window.MAGIC_GATE = 'done'; showCode(last); return; }
+  }
+  if (mobile) {
+    window.MAGIC_GATE = 'mobile';
+    // ссылка для компьютера сохраняет метку источника (?src=...), чтобы источник не терялся при смене устройства
+    var sm = qs.match(/[?&]src=([A-Za-z0-9_\-]{1,40})/);
+    var full = base + (sm ? '?src=' + sm[1] : '');
+    var btn = 'display:inline-block;margin:4px 0;padding:10px 18px;border:1px solid #ffffff;border-radius:6px;color:#ffffff;text-decoration:none;font-size:18px;background:none;cursor:pointer;font-family:inherit;';
+    show('<p>Пройти это исследование можно только на компьютере или ноутбуке, потому что для ответов нужна клавиатура.</p>'
+      + '<p>Чтобы не потерять ссылку, отправьте её себе и откройте на компьютере.</p>'
+      + '<p><a style="' + btn + '" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(full) + '&text=' + encodeURIComponent('Исследование принятия решений (открыть на компьютере)') + '">Отправить себе в Telegram</a></p>'
+      + '<p><a style="' + btn + '" href="mailto:?subject=' + encodeURIComponent('Исследование принятия решений') + '&body=' + encodeURIComponent('Открыть на компьютере: ' + full) + '">Отправить себе на почту</a></p>'
+      + '<p><button id="magic_copy" style="' + btn + '">Скопировать ссылку</button></p>'
+      + '<p style="word-break:break-all;font-size:16px;">' + full + '</p>');
+    var cb = document.getElementById('magic_copy');
+    if (cb) { cb.onclick = function () { try { window.navigator.clipboard.writeText(full).then(function () { cb.textContent = 'Ссылка скопирована'; }); } catch (e) {} }; }
+    return;
+  }
+})();
+if (window.MAGIC_GATE) { throw new Error('magic_vkr: эксперимент не запущен, проверка перед запуском: ' + window.MAGIC_GATE); }
+// Заголовок вкладки и стартового окна: имя файла эксперимента (magic_vkr) участнику не показывается,
+// служебные подписи окна переведены на русский. Сами окна создаёт библиотека PsychoJS, здесь меняется только текст.
+(function () {
+  var TITLE = 'Исследование принятия решений';
+  try { document.title = TITLE; } catch (e) {}
+  var fix = function () {
+    try {
+      var form = document.getElementById('form-input-0');
+      var t = document.querySelector('#experiment-dialog-title p');
+      if (t) {
+        if (t.textContent.indexOf('magic') >= 0) { t.textContent = TITLE; }
+        else if (t.textContent.trim() === 'Message') { t.textContent = 'Исследование завершено'; }
+      }
+      var v = document.querySelector('#experiment-dialog .validateTips');
+      if (v && v.textContent.indexOf('Fields marked') >= 0) { v.textContent = 'Поля со звёздочкой нужно заполнить.'; }
+      var c = document.getElementById('dialogCancel');
+      if (c && c.textContent.trim() === 'Cancel') { c.textContent = 'Отмена'; }
+      var o = document.getElementById('dialogOK');
+      if (o && form && o.textContent.trim() === 'Ok') { o.textContent = 'Начать'; }
+      var m = document.getElementById('progressMsg');
+      if (m && m.textContent.trim() === 'all resources downloaded.') { m.textContent = 'Всё загружено.'; }
+      if (document.title !== TITLE) { document.title = TITLE; }
+    } catch (e) {}
+  };
+  try { new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+})();
+
 // init psychoJS:
 const psychoJS = new PsychoJS({
   debug: true
@@ -51,6 +156,9 @@ flowScheduler.add(experimentInit);
 flowScheduler.add(welcomeRoutineBegin());
 flowScheduler.add(welcomeRoutineEachFrame());
 flowScheduler.add(welcomeRoutineEnd());
+flowScheduler.add(consentRoutineBegin());
+flowScheduler.add(consentRoutineEachFrame());
+flowScheduler.add(consentRoutineEnd());
 const debug_loopLoopScheduler = new Scheduler(psychoJS);
 flowScheduler.add(debug_loopLoopBegin(debug_loopLoopScheduler));
 flowScheduler.add(debug_loopLoopScheduler);
@@ -117,10 +225,10 @@ flowScheduler.add(row_entryRoutineEnd());
 flowScheduler.add(thanksRoutineBegin());
 flowScheduler.add(thanksRoutineEachFrame());
 flowScheduler.add(thanksRoutineEnd());
-flowScheduler.add(quitPsychoJS, 'Спасибо!', true);
+flowScheduler.add(quitPsychoJS, 'Спасибо! Нажмите OK, чтобы открыть страницу с кодом участника.', true);
 
 // quit if user presses Cancel in dialog box:
-dialogCancelScheduler.add(quitPsychoJS, 'Спасибо!', false);
+dialogCancelScheduler.add(quitPsychoJS, 'Спасибо! Нажмите OK, чтобы открыть страницу с кодом участника.', false);
 
 psychoJS.start({
   expName: expName,
@@ -171,6 +279,11 @@ var welcomeClock;
 var welcome_text;
 var welcome_key;
 var GROUP_LIST;
+var TXT_STOP_MINOR;
+var TXT_STOP_AGE;
+var TXT_STOP_REPEAT_A;
+var TXT_STOP_REPEAT_CODE;
+var TXT_STOP_REPEAT_B;
 var DATAPIPE_ID;
 var group_source;
 var group_locked;
@@ -180,12 +293,19 @@ var cond_index;
 var nDebug;
 var ls_get;
 var ls_set;
+var entry_stop;
+var raffle_code;
+var view_scale_min;
+var view_scale;
 var name_hash;
+var done_list;
+var done_add;
 var hist_update;
 var session_id;
 var prev_starts;
 var prev_choice_seen;
 var prev_completed;
+var repeat_code;
 var g;
 var group;
 var blur_count;
@@ -202,6 +322,9 @@ var nBefore;
 var nAfter;
 var tob_resp;
 var neu_resp;
+var consentClock;
+var consent_text;
+var consent_key;
 var debug_pickClock;
 var debug_text;
 var debug_hint;
@@ -215,6 +338,9 @@ var tob_instr_beforeClock;
 var tob_instr_text_before;
 var tob_instr_key_before;
 var tob_item_beforeClock;
+var tob_prog_track_before;
+var tob_prog_fill_before;
+var tob_prog_text_before;
 var tob_text_before;
 var tob_slider_before;
 var tob_hint_before;
@@ -223,6 +349,9 @@ var neu_instr_beforeClock;
 var neu_instr_text_before;
 var neu_instr_key_before;
 var neu_item_beforeClock;
+var neu_prog_track_before;
+var neu_prog_fill_before;
+var neu_prog_text_before;
 var neu_text_before;
 var neu_slider_before;
 var neu_hint_before;
@@ -251,6 +380,9 @@ var tob_instr_afterClock;
 var tob_instr_text_after;
 var tob_instr_key_after;
 var tob_item_afterClock;
+var tob_prog_track_after;
+var tob_prog_fill_after;
+var tob_prog_text_after;
 var tob_text_after;
 var tob_slider_after;
 var tob_hint_after;
@@ -259,6 +391,9 @@ var neu_instr_afterClock;
 var neu_instr_text_after;
 var neu_instr_key_after;
 var neu_item_afterClock;
+var neu_prog_track_after;
+var neu_prog_fill_after;
+var neu_prog_text_after;
 var neu_text_after;
 var neu_slider_after;
 var neu_hint_after;
@@ -273,53 +408,121 @@ var row_box;
 var row_done;
 var thanksClock;
 var thanks_text;
+var thanks_code;
+var thanks_note;
 var TXT_THANKS_BASE;
 var TXT_SAVING;
 var TXT_SAVED;
 var TXT_SAVE_FAILED;
 var TXT_SAVE_OFF;
+var TXT_CODE_NOTE;
+var TXT_SAVE_REFUSED;
 var globalClock;
 var routineTimer;
 async function experimentInit() {
   // Initialize components for Routine "welcome"
   welcomeClock = new util.Clock();
-  welcome_text = new visual.TextStim({
+  welcome_text = new visual.TextBox({
     win: psychoJS.window,
     name: 'welcome_text',
-    text: 'Здравствуйте! Это исследование принятия решений, прохождение займёт от 10 до 15 минут.\n\nДанные анонимны и используются только в обобщённом виде. Продолжая, вы даёте согласие на участие.\n\nПожалуйста, проходите исследование на компьютере или ноутбуке.\n\nЧтобы начать, нажмите пробел.',
+    text: 'Здравствуйте! Это исследование о том, как люди принимают решения. Его проводит Арина Севрюк, магистрантка факультета психологии РАНХиГС. Прохождение займёт от 15 до 20 минут.\n\nПожалуйста, проверьте условия участия:\n\n•  вам исполнилось 18 лет\n•  вы открыли исследование на компьютере или ноутбуке с клавиатурой\n•  вы проходите его в первый раз (засчитывается одно полное прохождение)\n•  у вас есть 20 минут без перерывов, и вы не будете переключаться на другие вкладки и окна\n\nЕсли всё так, нажмите пробел.',
+    placeholder: 'Type here...',
     font: 'Arial',
-    units: undefined, 
-    pos: [0, 0], draggable: false, height: 0.031,  wrapWidth: 1.4, ori: 0.0,
+    pos: [0, (- 0.06)], 
+    draggable: false,
+    letterHeight: 0.03,
+    lineSpacing: 1.0,
+    size: [1.3, 0.62],  units: undefined, 
+    ori: 0.0,
+    color: 'white', colorSpace: 'rgb',
+    fillColor: undefined, borderColor: undefined,
     languageStyle: 'LTR',
-    color: new util.Color('white'),  opacity: undefined,
+    bold: false, italic: false,
+    opacity: undefined,
+    padding: 0.02,
+    alignment: 'top-left',
+    overflow: 'visible',
+    editable: false,
+    multiline: true,
+    anchor: 'center',
     depth: 0.0 
   });
   
   welcome_key = new core.Keyboard({psychoJS: psychoJS, clock: new util.Clock(), waitForStart: true});
   
   // Run 'Begin Experiment' code from code_assign
-  GROUP_LIST = [4, 1, 2, 3, 4, 2, 1, 3, 3, 4, 2, 1, 3, 2, 1, 4, 1, 4, 2, 3, 4, 2, 1, 3, 3, 2, 4, 1, 3, 2, 1, 4, 3, 4, 2, 1, 1, 3, 2, 4, 2, 4, 1, 3, 4, 1, 2, 3, 1, 3, 4, 2, 1, 2, 4, 3, 3, 4, 2, 1, 2, 4, 1, 3, 3, 2, 4, 1, 4, 1, 3, 2, 4, 3, 1, 2, 2, 4, 3, 1, 1, 4, 2, 3, 4, 3, 2, 1, 1, 3, 2, 4, 2, 4, 3, 1, 2, 4, 1, 3, 1, 3, 2, 4, 2, 3, 1, 4, 4, 2, 3, 1, 3, 1, 4, 2, 4, 1, 3, 2, 4, 1, 2, 3, 4, 1, 2, 3, 3, 1, 4, 2, 4, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 1, 1, 4, 2, 3, 3, 4, 2, 1, 4, 3, 2, 1, 4, 3, 2, 1, 3, 2, 4, 1, 3, 4, 1, 2, 2, 4, 1, 3, 4, 3, 1, 2, 2, 4, 1, 3, 4, 3, 2, 1, 2, 3, 4, 1, 4, 1, 3, 2, 3, 4, 2, 1, 4, 3, 2, 1, 1, 2, 4, 3, 2, 4, 3, 1, 1, 2, 4, 3, 3, 4, 1, 2, 1, 3, 2, 4, 2, 1, 4, 3, 1, 4, 3, 2, 1, 3, 4, 2, 4, 2, 1, 3, 2, 1, 4, 3, 2, 3, 1, 4, 1, 2, 4, 3, 1, 4, 2, 3, 2, 4, 1, 3, 1, 3, 4, 2, 1, 4, 3, 2, 1, 4, 2, 3, 4, 1, 2, 3, 1, 3, 2, 4, 4, 2, 3, 1, 2, 3, 4, 1, 1, 2, 3, 4, 2, 3, 1, 4, 4, 2, 1, 3, 3, 4, 2, 1, 3, 2, 4, 1, 1, 3, 2, 4, 3, 2, 4, 1, 2, 1, 4, 3, 4, 3, 2, 1, 2, 3, 1, 4, 3, 2, 4, 1, 1, 3, 2, 4, 3, 4, 2, 1, 4, 1, 2, 3, 3, 1, 2, 4, 2, 3, 1, 4, 3, 1, 4, 2, 4, 1, 3, 2, 4, 1, 2, 3, 3, 4, 1, 2, 1, 3, 2, 4, 4, 2, 1, 3, 3, 2, 1, 4, 4, 2, 1, 3, 2, 3, 4, 1, 1, 2, 3, 4, 4, 3, 2, 1, 2, 3, 4, 1, 1, 3, 2, 4];
+  GROUP_LIST = [4, 1, 2, 3, 4, 2, 1, 3, 3, 4, 2, 1, 3, 2, 1, 4, 1, 4, 2, 3, 4, 2, 1, 3, 3, 2, 4, 1, 3, 2, 1, 4, 3, 4, 2, 1, 1, 3, 2, 4, 2, 4, 1, 3, 4, 1, 2, 3, 1, 3, 4, 2, 1, 2, 4, 3, 3, 4, 2, 1, 2, 4, 1, 3, 3, 2, 4, 1, 4, 1, 3, 2, 4, 3, 1, 2, 2, 4, 3, 1, 1, 4, 2, 3, 4, 3, 2, 1, 1, 3, 2, 4, 2, 4, 3, 1, 2, 4, 1, 3, 1, 3, 2, 4, 2, 3, 1, 4, 4, 2, 3, 1, 3, 1, 4, 2, 4, 1, 3, 2, 4, 1, 2, 3, 4, 1, 2, 3, 3, 1, 4, 2, 4, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 1, 1, 4, 2, 3, 3, 4, 2, 1, 4, 3, 2, 1, 4, 3, 2, 1, 3, 2, 4, 1, 3, 4, 1, 2, 2, 4, 1, 3, 4, 3, 1, 2, 2, 4, 1, 3, 4, 3, 2, 1, 2, 3, 4, 1, 4, 1, 3, 2, 3, 4, 2, 1, 4, 3, 2, 1, 1, 2, 4, 3, 2, 4, 3, 1, 1, 2, 4, 3, 3, 4, 1, 2, 1, 3, 2, 4, 2, 1, 4, 3, 1, 4, 3, 2, 1, 3, 4, 2, 4, 2, 1, 3, 2, 1, 4, 3, 2, 3, 1, 4, 1, 2, 4, 3, 1, 4, 2, 3, 2, 4, 1, 3, 1, 3, 4, 2, 1, 4, 3, 2, 1, 4, 2, 3, 4, 1, 2, 3, 1, 3, 2, 4, 4, 2, 3, 1, 2, 3, 4, 1, 1, 2, 3, 4, 2, 3, 1, 4, 4, 2, 1, 3, 3, 4, 2, 1, 3, 2, 4, 1, 1, 3, 2, 4, 3, 2, 4, 1, 2, 1, 4, 3, 4, 3, 2, 1, 2, 3, 1, 4, 3, 2, 4, 1, 1, 3, 2, 4, 3, 4, 2, 1, 4, 1, 2, 3, 3, 1, 2, 4, 2, 3, 1, 4, 3, 1, 4, 2, 4, 1, 3, 2, 4, 1, 2, 3, 3, 4, 1, 2, 1, 3, 2, 4, 4, 2, 1, 3, 3, 2, 1, 4, 4, 2, 1, 3, 2, 3, 4, 1, 1, 2, 3, 4, 4, 3, 2, 1, 2, 3, 4, 1, 1, 3, 2, 4, 4, 2, 3, 1, 2, 1, 3, 4, 2, 4, 3, 1, 2, 3, 1, 4, 3, 4, 1, 2, 2, 3, 4, 1, 4, 3, 2, 1, 2, 1, 4, 3, 3, 1, 4, 2, 2, 3, 4, 1, 1, 3, 2, 4, 2, 4, 3, 1, 1, 2, 4, 3, 4, 1, 3, 2, 2, 4, 3, 1, 3, 4, 1, 2, 2, 4, 1, 3, 2, 4, 1, 3, 2, 4, 3, 1, 1, 2, 4, 3, 1, 2, 3, 4, 2, 3, 4, 1, 2, 3, 4, 1, 3, 1, 4, 2, 3, 1, 4, 2, 1, 2, 3, 4, 2, 1, 3, 4, 3, 2, 1, 4, 3, 1, 4, 2, 1, 4, 2, 3, 2, 3, 1, 4, 1, 3, 4, 2, 1, 3, 2, 4, 3, 2, 4, 1, 3, 2, 1, 4, 3, 4, 2, 1, 4, 3, 2, 1, 4, 3, 1, 2, 2, 3, 1, 4, 2, 3, 1, 4, 3, 4, 1, 2, 4, 2, 1, 3, 4, 2, 1, 3, 2, 1, 3, 4, 4, 3, 2, 1, 3, 4, 1, 2, 2, 1, 3, 4, 3, 2, 1, 4, 4, 1, 2, 3, 3, 1, 4, 2, 4, 1, 2, 3, 4, 3, 2, 1, 1, 4, 3, 2, 1, 2, 4, 3, 1, 3, 2, 4, 4, 2, 3, 1, 4, 1, 2, 3, 1, 4, 2, 3, 3, 4, 2, 1, 3, 2, 4, 1, 1, 2, 4, 3, 1, 3, 4, 2, 2, 1, 4, 3, 1, 2, 3, 4, 4, 1, 3, 2, 2, 3, 1, 4, 3, 2, 1, 4, 2, 3, 1, 4, 4, 1, 3, 2, 1, 3, 4, 2, 4, 1, 2, 3, 3, 4, 2, 1, 1, 4, 3, 2, 2, 1, 3, 4, 2, 4, 3, 1, 1, 2, 3, 4, 1, 3, 4, 2, 4, 3, 1, 2, 2, 4, 3, 1, 3, 4, 1, 2, 4, 1, 3, 2, 2, 3, 4, 1, 3, 4, 2, 1, 1, 2, 4, 3, 4, 1, 2, 3, 1, 2, 3, 4, 2, 3, 4, 1, 2, 3, 4, 1, 1, 4, 3, 2, 2, 1, 3, 4, 2, 4, 1, 3, 1, 3, 2, 4, 4, 2, 3, 1, 2, 3, 1, 4, 2, 4, 1, 3, 4, 2, 3, 1, 4, 2, 3, 1, 2, 4, 1, 3, 1, 4, 2, 3, 4, 3, 1, 2, 3, 4, 2, 1, 2, 4, 1, 3, 1, 4, 2, 3, 3, 1, 2, 4, 2, 3, 1, 4, 2, 3, 1, 4, 4, 2, 1, 3, 2, 3, 4, 1, 3, 2, 1, 4, 1, 4, 2, 3, 4, 2, 3, 1, 2, 3, 4, 1, 4, 1, 2, 3, 3, 2, 4, 1, 1, 2, 4, 3, 4, 1, 2, 3, 3, 2, 4, 1, 2, 1, 4, 3, 1, 4, 3, 2, 4, 1, 3, 2, 1, 3, 4, 2, 1, 4, 2, 3, 3, 4, 2, 1, 3, 1, 4, 2, 4, 1, 3, 2, 4, 1, 2, 3, 3, 1, 4, 2, 4, 3, 2, 1, 1, 4, 2, 3, 4, 1, 3, 2, 2, 1, 3, 4, 4, 2, 3, 1, 3, 4, 2, 1, 1, 3, 2, 4, 3, 1, 2, 4, 3, 2, 4, 1, 4, 2, 1, 3, 1, 3, 4, 2, 4, 2, 1, 3, 2, 3, 1, 4, 4, 2, 3, 1, 2, 4, 1, 3, 4, 1, 2, 3, 3, 4, 2, 1, 3, 2, 1, 4, 1, 4, 3, 2, 3, 1, 2, 4, 2, 4, 3, 1, 3, 2, 4, 1, 3, 1, 2, 4, 1, 4, 2, 3, 2, 1, 4, 3, 1, 4, 3, 2, 3, 1, 4, 2, 1, 2, 4, 3, 3, 4, 1, 2, 3, 1, 4, 2, 2, 3, 4, 1, 1, 2, 4, 3, 3, 4, 1, 2, 4, 1, 2, 3, 1, 4, 2, 3, 1, 2, 4, 3, 3, 2, 1, 4, 1, 4, 3, 2, 3, 1, 4, 2, 4, 3, 1, 2, 1, 4, 3, 2, 3, 4, 2, 1, 4, 3, 1, 2, 1, 2, 4, 3, 2, 4, 1, 3, 2, 4, 1, 3, 2, 4, 3, 1, 4, 2, 1, 3, 1, 3, 2, 4, 4, 1, 3, 2, 4, 1, 3, 2, 4, 2, 3, 1, 1, 2, 3, 4, 2, 4, 1, 3, 2, 1, 4, 3, 1, 4, 2, 3, 3, 1, 4, 2, 3, 2, 4, 1, 2, 3, 1, 4, 1, 2, 3, 4, 3, 2, 1, 4, 4, 3, 2, 1, 2, 4, 1, 3, 2, 1, 3, 4, 2, 4, 1, 3, 3, 1, 2, 4, 3, 2, 4, 1, 3, 1, 4, 2, 2, 1, 4, 3, 1, 3, 4, 2, 1, 3, 4, 2, 1, 4, 3, 2, 1, 3, 4, 2];
+  TXT_STOP_MINOR = "Спасибо за интерес к исследованию.\n\nВ нём участвуют только люди от 18 лет, поэтому пройти его не получится. Вкладку можно закрыть.";
+  TXT_STOP_AGE = "Возраст нужно указать числом, например 27.\n\nОбновите страницу и введите возраст цифрами. Чтобы выйти из полноэкранного режима, нажмите Esc.";
+  TXT_STOP_REPEAT_A = "На этом компьютере человек того же пола и возраста уже прошёл исследование, а проходят его один раз.\n\n";
+  TXT_STOP_REPEAT_CODE = "Код участника этого прохождения: ";
+  TXT_STOP_REPEAT_B = "Если раньше исследование проходил другой человек, а сейчас его хотите пройти вы, откройте, пожалуйста, ссылку в другом браузере.";
   var _gi = function(k) { var v = expInfo[k]; if (v === undefined) { v = expInfo[k + '|req']; } return String(v === undefined || v === null ? '' : v).trim(); };
   var g = String(expInfo['group'] || '').trim();
   // ID эксперимента в DataPipe (pipe.jspsych.org): один и тот же для распределения по группам и для отправки данных
   DATAPIPE_ID = 'NXKsy6NvrnLs';   // вписан Ариной 23 октября 2026 (эксперимент magic_vkr, хранилище Google Drive)
   group_source = 'url'; group_locked = false; cond_pending = false; cond_wait_t = 0; cond_index = -1;
-  var _name = _gi('имя'); var _sex = _gi('пол'); var _age = _gi('возраст');
-  nDebug = (_name === '0') ? 1 : 0;
-  psychoJS.experiment.addData('name', _name);
+  var _sex = _gi('пол'); var _age = _gi('возраст');
+  nDebug = (_age === '0') ? 1 : 0;
   psychoJS.experiment.addData('sex', ({'женский': 'f', 'мужской': 'm', 'не указывать': 'na'})[_sex] || _sex);
   psychoJS.experiment.addData('age', _age);
-  psychoJS.experiment.addData('age_ok', (/^[0-9]{1,3}$/.test(_age) && parseInt(_age) >= 18 && parseInt(_age) <= 99) ? 1 : 0);
-  // История прохождений в хранилище браузера. Записи ведутся отдельно для каждого имени из стартового диалога
-  // (имя хранится только в виде хеша), чтобы разные люди за одним компьютером не считались повторами друг друга.
-  // Ошибки доступа к хранилищу не мешают эксперименту.
+  var _age_num = /^[0-9]{1,3}$/.test(_age) ? parseInt(_age) : -1;
+  psychoJS.experiment.addData('age_ok', (_age_num >= 18 && _age_num <= 99) ? 1 : 0);
+  // Хранилище браузера: история прохождений, код участника, неотправленные ответы. Имя не запрашивается, поэтому
+  // история ведётся на браузер. Ошибки доступа к хранилищу не мешают эксперименту.
   ls_get = function(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } };
   ls_set = function(k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) {} };
-  var _nm = _name.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/g, '');
-  var _h = 2166136261; for (var _i = 0; _i < _nm.length; _i++) { _h ^= _nm.charCodeAt(_i); _h = Math.imul(_h, 16777619) >>> 0; }
-  name_hash = _h.toString(16);
+  // Возраст: 0 подходит; 1 меньше 18 лет; 2 записан не числом или больше 99. При 1 и 2 прохождение не начинается:
+  // экран приветствия показывает сообщение, группа у DataPipe не запрашивается, история не ведётся.
+  entry_stop = 0;
+  if (!nDebug) { if (_age_num < 0 || _age_num > 99) { entry_stop = 2; } else if (_age_num < 18) { entry_stop = 1; } }
+  var _minor_before = (ls_get('magic_vkr_minor') === '1') ? 1 : 0;
+  if (entry_stop === 1) { ls_set('magic_vkr_minor', '1'); }
+  psychoJS.experiment.addData('age_block_prev', _minor_before);
+  // Код участника: шесть случайных цифр. Показывается на последнем экране после сохранения ответов.
+  raffle_code = '000000';
+  if (!nDebug) {
+    try { var _ra = new Uint32Array(1); window.crypto.getRandomValues(_ra); raffle_code = String(100000 + (_ra[0] % 900000)); }
+    catch (e) { raffle_code = String(100000 + Math.floor(Math.random() * 900000)); }
+  }
+  psychoJS.experiment.addData('raffle_code', raffle_code);
+  // момент начала по всемирному времени (мс): порядок прохождений не зависит от часового пояса участника
+  psychoJS.experiment.addData('utc_start_ms', Date.now());
+  // Узкое окно (экран 4:3 или 5:4, окно не на весь экран): текст шириной 1,5 высоты окна не помещается по ширине.
+  // Тогда все стимулы пропорционально уменьшаются вокруг центра экрана; при обычных экранах (ширина к высоте от 1,56) масштаб равен 1.
+  view_scale_min = 1;
+  function fit_view() {
+    try {
+      var _c = psychoJS.window && psychoJS.window._stimsContainer;
+      if (!_c) { return; }
+      var _s = Math.min(1, (window.innerWidth / Math.max(1, window.innerHeight)) / 1.56);
+      if (Math.abs(_c.scale.x - _s) > 0.0005) { _c.scale.set(_s); }
+      view_scale = _s;
+      if (_s < view_scale_min) { view_scale_min = _s; }
+    } catch (e) {}
+  }
+  // Кнопки проверяют щелчок по положению мыши в единицах окна, поэтому при уменьшенном виде положение мыши
+  // пересчитывается в те же уменьшенные координаты. При масштабе 1 функция возвращает исходное значение.
+  view_scale = 1;
+  if (!core.Mouse.prototype._magic_getPos) {
+    core.Mouse.prototype._magic_getPos = core.Mouse.prototype.getPos;
+    core.Mouse.prototype.getPos = function () {
+      var _p = core.Mouse.prototype._magic_getPos.call(this);
+      if (view_scale < 0.9995) { _p = [_p[0] / view_scale, _p[1] / view_scale]; this._lastPos = _p; }
+      return _p;
+    };
+  }
+  fit_view(); window.addEventListener('resize', fit_view); setInterval(fit_view, 250);
+  // История ведётся на сочетание пола и возраста: другой человек за тем же компьютером начинает новое прохождение.
+  name_hash = ((({'женский': 'f', 'мужской': 'm', 'не указывать': 'na'})[_sex]) || 'x') + '|' + _age_num;
+  done_list = function() {
+    var dl = []; try { dl = JSON.parse(ls_get('magic_vkr_done') || '[]'); } catch (e) { dl = []; }
+    if (Object.prototype.toString.call(dl) !== '[object Array]') { dl = dl ? [dl] : []; }
+    return dl;
+  };
+  done_add = function(k, c) { var dl = done_list(); dl.push({ k: k, c: c, t: Date.now() }); ls_set('magic_vkr_done', JSON.stringify(dl)); };
   hist_update = function(field, value) {
-    if (nDebug) { return; }
+    if (nDebug || entry_stop) { return; }
     var hs = {}; try { hs = JSON.parse(ls_get('magic_vkr_hist') || '{}') || {}; } catch (e) { hs = {}; }
     var rc = hs[name_hash] || {s: 0, c: 0, d: 0, g: null};
     if (value === undefined) { rc[field] = (rc[field] || 0) + 1; } else { rc[field] = value; }
@@ -327,18 +530,27 @@ async function experimentInit() {
   };
   var _hs = {}; try { _hs = JSON.parse(ls_get('magic_vkr_hist') || '{}') || {}; } catch (e) { _hs = {}; }
   var _rc = _hs[name_hash] || {s: 0, c: 0, d: 0, g: null};
-  var _all = 0; for (var _k in _hs) { if (_hs.hasOwnProperty(_k)) { _all += (_hs[_k].s || 0); } }
+  var _bs = 0, _bc = 0, _bd = 0; for (var _k in _hs) { if (_hs.hasOwnProperty(_k)) { _bs += (_hs[_k].s || 0); _bc += (_hs[_k].c || 0); _bd += (_hs[_k].d || 0); } }
   session_id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   prev_starts = _rc.s || 0; prev_choice_seen = _rc.c || 0; prev_completed = _rc.d || 0;
   psychoJS.experiment.addData('session_id', session_id);
-  psychoJS.experiment.addData('name_hash', name_hash);
   psychoJS.experiment.addData('prev_starts', prev_starts);
   psychoJS.experiment.addData('prev_choice_seen', prev_choice_seen);
   psychoJS.experiment.addData('prev_completed', prev_completed);
-  psychoJS.experiment.addData('browser_prev_starts', _all);
+  // сколько раз в этом браузере начинали, доходили до экрана выбора и до конца люди с любым полом и возрастом
+  psychoJS.experiment.addData('browser_prev_starts', _bs);
+  psychoJS.experiment.addData('browser_prev_choice', _bc);
+  psychoJS.experiment.addData('browser_prev_completed', _bd);
+  // тот же пол и тот же возраст в этом браузере уже дошли до конца: это тот же человек, новое прохождение не начинается
+  repeat_code = '';
+  if (!nDebug && !entry_stop && prev_completed > 0) {
+    entry_stop = 3;
+    var _dl = done_list(); for (var _di = 0; _di < _dl.length; _di++) { if (_dl[_di] && _dl[_di].k === name_hash && _dl[_di].c) { repeat_code = String(_dl[_di].c); } }
+  }
   hist_update('s');
+  if (entry_stop) { g = '1'; group_source = 'blocked'; }
   if (['1','2','3','4'].indexOf(g) < 0) {
-    // без параметра в ссылке: при повторном входе с того же браузера под тем же именем берётся прежняя группа;
+    // без параметра в ссылке: при повторном входе человека с тем же полом и возрастом берётся прежняя группа;
     // при первом входе сначала случайная группа, затем номер от DataPipe по кругу (0..399), который указывает
     // позицию в списке блоковой рандомизации GROUP_LIST (блоки по 4, группы в случайном порядке).
     // В режиме отладки DataPipe не запрашивается, чтобы не сбивать очерёдность групп.
@@ -373,7 +585,7 @@ async function experimentInit() {
   // число уходов со вкладки за время прохождения
   blur_count = 0;
   try { document.addEventListener('visibilitychange', function() { if (document.hidden) { blur_count += 1; } }); } catch (e) {}
-  // Esc у участников не прерывает эксперимент (выход по Esc остаётся только в отладке, имя 0);
+  // Esc у участников не прерывает эксперимент (выход по Esc остаётся только в отладке, возраст 0);
   // повторы зажатой стрелки не засчитываются как новое нажатие на экранах с двумя кнопками
   try {
     window.addEventListener('keydown', function(e) {
@@ -400,6 +612,10 @@ async function experimentInit() {
     rows.forEach(function(row) { lines.push(headers.map(function(h) { return fmt((row || {})[h]); }).join(SEP)); });
     var fname = 'magic_vkr_' + String(expInfo['date'] || '').replace(/[^0-9A-Za-z_.-]/g, '') + '_' + session_id + (tag ? '_' + tag : '') + '.csv';
     var body = JSON.stringify({ experimentID: DATAPIPE_ID, filename: fname, data: lines.join('\n') });
+    // копия ответов остаётся в браузере, пока сервер не подтвердит приём: если вкладку закроют без связи,
+    // при следующем открытии ссылки ответы отправятся без повторного прохождения (проверка перед запуском)
+    var keep = (!nDebug && !tag);
+    if (keep) { ls_set('magic_vkr_pending', JSON.stringify({ b: body, c: raffle_code, k: name_hash, t: Date.now() })); }
     dp_state = 'sending'; dp_attempts = 0;
     var attempt = function() {
       dp_attempts += 1;
@@ -408,7 +624,10 @@ async function experimentInit() {
         .then(function(res) {
           var st = res[0], d = res[1] || {};
           // 201 сохранено, 202 принято в очередь; FILE_EXISTS при повторе значит, что первая попытка дошла
-          if (st === 201 || st === 202 || d.error === 'FILE_EXISTS') { dp_state = 'ok'; dp_error = ''; console.log('DataPipe:', st, d); return; }
+          if (st === 201 || st === 202 || d.error === 'FILE_EXISTS') {
+            if (keep) { done_add(name_hash, raffle_code); try { window.localStorage.removeItem('magic_vkr_pending'); } catch (e) {} }
+            dp_state = 'ok'; dp_error = ''; console.log('DataPipe:', st, d); return;
+          }
           dp_error = d.error || ('HTTP ' + st);
           if ((st >= 500 || st === 429) && dp_attempts < 4) { setTimeout(attempt, 1500 * dp_attempts); } else { dp_state = 'failed'; console.error('DataPipe:', st, d); }
         })
@@ -416,7 +635,39 @@ async function experimentInit() {
     };
     attempt();
   };
+  // связь вернулась: неудавшаяся отправка повторяется без нажатия клавиши
+  try { window.addEventListener('online', function() { if (dp_state === 'failed') { dp_send(''); } }); } catch (e) {}
   choice_resp = ''; choice_rt = -1; control_resp = ''; control_rt = -1; nEffort = 0; nBefore = 0; nAfter = 0; tob_resp = {}; neu_resp = {};
+  
+  // Initialize components for Routine "consent"
+  consentClock = new util.Clock();
+  consent_text = new visual.TextBox({
+    win: psychoJS.window,
+    name: 'consent_text',
+    text: 'Участие добровольное. Вы можете прекратить его в любой момент, закрыв вкладку, и тогда ваши ответы не сохранятся.\n\nИмя и контакты не запрашиваются. Студенты, которые участвуют за баллы, в конце указывают номер строки в списке группы. Он нужен только для начисления баллов и не публикуется. Ответы анализируются в обобщённом виде, а обезличенные данные могут быть опубликованы вместе с результатами работы.\n\nПравильных и неправильных ответов здесь нет. Читайте текст на каждом экране и отвечайте так, как думаете. Программа отмечает ответы, данные без чтения заданий, и такие прохождения не засчитываются.\n\nЕсли связь с интернетом прервётся, продолжайте отвечать: ответы хранятся в браузере и отправляются на последнем экране. Страницу обновлять не нужно, иначе прохождение начнётся заново.\n\nВопросы можно задать исследователю в Telegram: @politgoo\n\nНажимая пробел, вы подтверждаете, что вам исполнилось 18 лет и что вы согласны участвовать.',
+    placeholder: 'Type here...',
+    font: 'Arial',
+    pos: [0, (- 0.07)], 
+    draggable: false,
+    letterHeight: 0.027,
+    lineSpacing: 1.0,
+    size: [1.3, 0.7],  units: undefined, 
+    ori: 0.0,
+    color: 'white', colorSpace: 'rgb',
+    fillColor: undefined, borderColor: undefined,
+    languageStyle: 'LTR',
+    bold: false, italic: false,
+    opacity: undefined,
+    padding: 0.02,
+    alignment: 'top-left',
+    overflow: 'visible',
+    editable: false,
+    multiline: true,
+    anchor: 'center',
+    depth: 0.0 
+  });
+  
+  consent_key = new core.Keyboard({psychoJS: psychoJS, clock: new util.Clock(), waitForStart: true});
   
   // Initialize components for Routine "debug_pick"
   debug_pickClock = new util.Clock();
@@ -586,6 +837,50 @@ async function experimentInit() {
   
   // Initialize components for Routine "tob_item_before"
   tob_item_beforeClock = new util.Clock();
+  tob_prog_track_before = new visual.Rect ({
+    win: psychoJS.window, name: 'tob_prog_track_before', 
+    width: [0.5, 0.014][0], height: [0.5, 0.014][1],
+    ori: 0.0, 
+    pos: [(- 0.03999999999999998), 0.42], 
+    draggable: false, 
+    anchor: 'center', 
+    lineWidth: 0.0, 
+    lineColor: new util.Color('#3a3a3a'), 
+    fillColor: new util.Color('#3a3a3a'), 
+    colorSpace: 'rgb', 
+    opacity: undefined, 
+    depth: -1, 
+    interpolate: true, 
+  });
+  
+  tob_prog_fill_before = new visual.Rect ({
+    win: psychoJS.window, name: 'tob_prog_fill_before', 
+    width: [1.0, 1.0][0], height: [1.0, 1.0][1],
+    ori: 0.0, 
+    pos: [0, 0], 
+    draggable: false, 
+    anchor: 'center', 
+    lineWidth: 0.0, 
+    lineColor: new util.Color('lightgrey'), 
+    fillColor: new util.Color('lightgrey'), 
+    colorSpace: 'rgb', 
+    opacity: undefined, 
+    depth: -2, 
+    interpolate: true, 
+  });
+  
+  tob_prog_text_before = new visual.TextStim({
+    win: psychoJS.window,
+    name: 'tob_prog_text_before',
+    text: '',
+    font: 'Arial',
+    units: undefined, 
+    pos: [0.27, 0.42], draggable: false, height: 0.026,  wrapWidth: 1.4, ori: 0.0,
+    languageStyle: 'LTR',
+    color: new util.Color('lightgrey'),  opacity: undefined,
+    depth: -3.0 
+  });
+  
   tob_text_before = new visual.TextStim({
     win: psychoJS.window,
     name: 'tob_text_before',
@@ -595,7 +890,7 @@ async function experimentInit() {
     pos: [0, 0.2], draggable: false, height: 0.04,  wrapWidth: 1.3, ori: 0.0,
     languageStyle: 'LTR',
     color: new util.Color('white'),  opacity: undefined,
-    depth: 0.0 
+    depth: -4.0 
   });
   
   tob_slider_before = new visual.Slider({
@@ -605,7 +900,7 @@ async function experimentInit() {
     labels: ["1\n\u0430\u0431\u0441\u043e\u043b\u044e\u0442\u043d\u043e\n\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "2\n\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "3\n\u0441\u043a\u043e\u0440\u0435\u0435\n\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "4\n\u043d\u0435 \u0437\u043d\u0430\u044e,\n\u043d\u0435 \u0443\u0432\u0435\u0440\u0435\u043d", "5\n\u0441\u043a\u043e\u0440\u0435\u0435\n\u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "6\n\u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "7\n\u0430\u0431\u0441\u043e\u043b\u044e\u0442\u043d\u043e\n\u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d"], fontSize: 0.025, ticks: [1, 2, 3, 4, 5, 6, 7],
     granularity: 1.0, style: ["RATING"],
     color: new util.Color('white'), markerColor: new util.Color('Red'), lineColor: new util.Color('White'), 
-    opacity: undefined, fontFamily: 'Arial', bold: true, italic: false, depth: -1, 
+    opacity: undefined, fontFamily: 'Arial', bold: true, italic: false, depth: -5, 
     flip: false,
   });
   
@@ -618,7 +913,7 @@ async function experimentInit() {
     pos: [0, (- 0.4)], draggable: false, height: 0.026,  wrapWidth: 1.4, ori: 0.0,
     languageStyle: 'LTR',
     color: new util.Color('lightgrey'),  opacity: undefined,
-    depth: -2.0 
+    depth: -6.0 
   });
   
   tob_key_before = new core.Keyboard({psychoJS: psychoJS, clock: new util.Clock(), waitForStart: true});
@@ -655,6 +950,50 @@ async function experimentInit() {
   
   // Initialize components for Routine "neu_item_before"
   neu_item_beforeClock = new util.Clock();
+  neu_prog_track_before = new visual.Rect ({
+    win: psychoJS.window, name: 'neu_prog_track_before', 
+    width: [0.5, 0.014][0], height: [0.5, 0.014][1],
+    ori: 0.0, 
+    pos: [(- 0.03999999999999998), 0.42], 
+    draggable: false, 
+    anchor: 'center', 
+    lineWidth: 0.0, 
+    lineColor: new util.Color('#3a3a3a'), 
+    fillColor: new util.Color('#3a3a3a'), 
+    colorSpace: 'rgb', 
+    opacity: undefined, 
+    depth: -1, 
+    interpolate: true, 
+  });
+  
+  neu_prog_fill_before = new visual.Rect ({
+    win: psychoJS.window, name: 'neu_prog_fill_before', 
+    width: [1.0, 1.0][0], height: [1.0, 1.0][1],
+    ori: 0.0, 
+    pos: [0, 0], 
+    draggable: false, 
+    anchor: 'center', 
+    lineWidth: 0.0, 
+    lineColor: new util.Color('lightgrey'), 
+    fillColor: new util.Color('lightgrey'), 
+    colorSpace: 'rgb', 
+    opacity: undefined, 
+    depth: -2, 
+    interpolate: true, 
+  });
+  
+  neu_prog_text_before = new visual.TextStim({
+    win: psychoJS.window,
+    name: 'neu_prog_text_before',
+    text: '',
+    font: 'Arial',
+    units: undefined, 
+    pos: [0.27, 0.42], draggable: false, height: 0.026,  wrapWidth: 1.4, ori: 0.0,
+    languageStyle: 'LTR',
+    color: new util.Color('lightgrey'),  opacity: undefined,
+    depth: -3.0 
+  });
+  
   neu_text_before = new visual.TextStim({
     win: psychoJS.window,
     name: 'neu_text_before',
@@ -664,7 +1003,7 @@ async function experimentInit() {
     pos: [0, 0.2], draggable: false, height: 0.04,  wrapWidth: 1.3, ori: 0.0,
     languageStyle: 'LTR',
     color: new util.Color('white'),  opacity: undefined,
-    depth: 0.0 
+    depth: -4.0 
   });
   
   neu_slider_before = new visual.Slider({
@@ -674,7 +1013,7 @@ async function experimentInit() {
     labels: ["1\n\u0430\u0431\u0441\u043e\u043b\u044e\u0442\u043d\u043e\n\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "2\n\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "3\n\u0441\u043a\u043e\u0440\u0435\u0435\n\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "4\n\u043d\u0435 \u0437\u043d\u0430\u044e,\n\u043d\u0435 \u0443\u0432\u0435\u0440\u0435\u043d", "5\n\u0441\u043a\u043e\u0440\u0435\u0435\n\u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "6\n\u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "7\n\u0430\u0431\u0441\u043e\u043b\u044e\u0442\u043d\u043e\n\u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d"], fontSize: 0.025, ticks: [1, 2, 3, 4, 5, 6, 7],
     granularity: 1.0, style: ["RATING"],
     color: new util.Color('white'), markerColor: new util.Color('Red'), lineColor: new util.Color('White'), 
-    opacity: undefined, fontFamily: 'Arial', bold: true, italic: false, depth: -1, 
+    opacity: undefined, fontFamily: 'Arial', bold: true, italic: false, depth: -5, 
     flip: false,
   });
   
@@ -687,7 +1026,7 @@ async function experimentInit() {
     pos: [0, (- 0.4)], draggable: false, height: 0.026,  wrapWidth: 1.4, ori: 0.0,
     languageStyle: 'LTR',
     color: new util.Color('lightgrey'),  opacity: undefined,
-    depth: -2.0 
+    depth: -6.0 
   });
   
   neu_key_before = new core.Keyboard({psychoJS: psychoJS, clock: new util.Clock(), waitForStart: true});
@@ -981,6 +1320,50 @@ async function experimentInit() {
   
   // Initialize components for Routine "tob_item_after"
   tob_item_afterClock = new util.Clock();
+  tob_prog_track_after = new visual.Rect ({
+    win: psychoJS.window, name: 'tob_prog_track_after', 
+    width: [0.5, 0.014][0], height: [0.5, 0.014][1],
+    ori: 0.0, 
+    pos: [(- 0.03999999999999998), 0.42], 
+    draggable: false, 
+    anchor: 'center', 
+    lineWidth: 0.0, 
+    lineColor: new util.Color('#3a3a3a'), 
+    fillColor: new util.Color('#3a3a3a'), 
+    colorSpace: 'rgb', 
+    opacity: undefined, 
+    depth: -1, 
+    interpolate: true, 
+  });
+  
+  tob_prog_fill_after = new visual.Rect ({
+    win: psychoJS.window, name: 'tob_prog_fill_after', 
+    width: [1.0, 1.0][0], height: [1.0, 1.0][1],
+    ori: 0.0, 
+    pos: [0, 0], 
+    draggable: false, 
+    anchor: 'center', 
+    lineWidth: 0.0, 
+    lineColor: new util.Color('lightgrey'), 
+    fillColor: new util.Color('lightgrey'), 
+    colorSpace: 'rgb', 
+    opacity: undefined, 
+    depth: -2, 
+    interpolate: true, 
+  });
+  
+  tob_prog_text_after = new visual.TextStim({
+    win: psychoJS.window,
+    name: 'tob_prog_text_after',
+    text: '',
+    font: 'Arial',
+    units: undefined, 
+    pos: [0.27, 0.42], draggable: false, height: 0.026,  wrapWidth: 1.4, ori: 0.0,
+    languageStyle: 'LTR',
+    color: new util.Color('lightgrey'),  opacity: undefined,
+    depth: -3.0 
+  });
+  
   tob_text_after = new visual.TextStim({
     win: psychoJS.window,
     name: 'tob_text_after',
@@ -990,7 +1373,7 @@ async function experimentInit() {
     pos: [0, 0.2], draggable: false, height: 0.04,  wrapWidth: 1.3, ori: 0.0,
     languageStyle: 'LTR',
     color: new util.Color('white'),  opacity: undefined,
-    depth: 0.0 
+    depth: -4.0 
   });
   
   tob_slider_after = new visual.Slider({
@@ -1000,7 +1383,7 @@ async function experimentInit() {
     labels: ["1\n\u0430\u0431\u0441\u043e\u043b\u044e\u0442\u043d\u043e\n\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "2\n\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "3\n\u0441\u043a\u043e\u0440\u0435\u0435\n\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "4\n\u043d\u0435 \u0437\u043d\u0430\u044e,\n\u043d\u0435 \u0443\u0432\u0435\u0440\u0435\u043d", "5\n\u0441\u043a\u043e\u0440\u0435\u0435\n\u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "6\n\u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "7\n\u0430\u0431\u0441\u043e\u043b\u044e\u0442\u043d\u043e\n\u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d"], fontSize: 0.025, ticks: [1, 2, 3, 4, 5, 6, 7],
     granularity: 1.0, style: ["RATING"],
     color: new util.Color('white'), markerColor: new util.Color('Red'), lineColor: new util.Color('White'), 
-    opacity: undefined, fontFamily: 'Arial', bold: true, italic: false, depth: -1, 
+    opacity: undefined, fontFamily: 'Arial', bold: true, italic: false, depth: -5, 
     flip: false,
   });
   
@@ -1013,7 +1396,7 @@ async function experimentInit() {
     pos: [0, (- 0.4)], draggable: false, height: 0.026,  wrapWidth: 1.4, ori: 0.0,
     languageStyle: 'LTR',
     color: new util.Color('lightgrey'),  opacity: undefined,
-    depth: -2.0 
+    depth: -6.0 
   });
   
   tob_key_after = new core.Keyboard({psychoJS: psychoJS, clock: new util.Clock(), waitForStart: true});
@@ -1050,6 +1433,50 @@ async function experimentInit() {
   
   // Initialize components for Routine "neu_item_after"
   neu_item_afterClock = new util.Clock();
+  neu_prog_track_after = new visual.Rect ({
+    win: psychoJS.window, name: 'neu_prog_track_after', 
+    width: [0.5, 0.014][0], height: [0.5, 0.014][1],
+    ori: 0.0, 
+    pos: [(- 0.03999999999999998), 0.42], 
+    draggable: false, 
+    anchor: 'center', 
+    lineWidth: 0.0, 
+    lineColor: new util.Color('#3a3a3a'), 
+    fillColor: new util.Color('#3a3a3a'), 
+    colorSpace: 'rgb', 
+    opacity: undefined, 
+    depth: -1, 
+    interpolate: true, 
+  });
+  
+  neu_prog_fill_after = new visual.Rect ({
+    win: psychoJS.window, name: 'neu_prog_fill_after', 
+    width: [1.0, 1.0][0], height: [1.0, 1.0][1],
+    ori: 0.0, 
+    pos: [0, 0], 
+    draggable: false, 
+    anchor: 'center', 
+    lineWidth: 0.0, 
+    lineColor: new util.Color('lightgrey'), 
+    fillColor: new util.Color('lightgrey'), 
+    colorSpace: 'rgb', 
+    opacity: undefined, 
+    depth: -2, 
+    interpolate: true, 
+  });
+  
+  neu_prog_text_after = new visual.TextStim({
+    win: psychoJS.window,
+    name: 'neu_prog_text_after',
+    text: '',
+    font: 'Arial',
+    units: undefined, 
+    pos: [0.27, 0.42], draggable: false, height: 0.026,  wrapWidth: 1.4, ori: 0.0,
+    languageStyle: 'LTR',
+    color: new util.Color('lightgrey'),  opacity: undefined,
+    depth: -3.0 
+  });
+  
   neu_text_after = new visual.TextStim({
     win: psychoJS.window,
     name: 'neu_text_after',
@@ -1059,7 +1486,7 @@ async function experimentInit() {
     pos: [0, 0.2], draggable: false, height: 0.04,  wrapWidth: 1.3, ori: 0.0,
     languageStyle: 'LTR',
     color: new util.Color('white'),  opacity: undefined,
-    depth: 0.0 
+    depth: -4.0 
   });
   
   neu_slider_after = new visual.Slider({
@@ -1069,7 +1496,7 @@ async function experimentInit() {
     labels: ["1\n\u0430\u0431\u0441\u043e\u043b\u044e\u0442\u043d\u043e\n\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "2\n\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "3\n\u0441\u043a\u043e\u0440\u0435\u0435\n\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "4\n\u043d\u0435 \u0437\u043d\u0430\u044e,\n\u043d\u0435 \u0443\u0432\u0435\u0440\u0435\u043d", "5\n\u0441\u043a\u043e\u0440\u0435\u0435\n\u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "6\n\u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "7\n\u0430\u0431\u0441\u043e\u043b\u044e\u0442\u043d\u043e\n\u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d"], fontSize: 0.025, ticks: [1, 2, 3, 4, 5, 6, 7],
     granularity: 1.0, style: ["RATING"],
     color: new util.Color('white'), markerColor: new util.Color('Red'), lineColor: new util.Color('White'), 
-    opacity: undefined, fontFamily: 'Arial', bold: true, italic: false, depth: -1, 
+    opacity: undefined, fontFamily: 'Arial', bold: true, italic: false, depth: -5, 
     flip: false,
   });
   
@@ -1082,7 +1509,7 @@ async function experimentInit() {
     pos: [0, (- 0.4)], draggable: false, height: 0.026,  wrapWidth: 1.4, ori: 0.0,
     languageStyle: 'LTR',
     color: new util.Color('lightgrey'),  opacity: undefined,
-    depth: -2.0 
+    depth: -6.0 
   });
   
   neu_key_after = new core.Keyboard({psychoJS: psychoJS, clock: new util.Clock(), waitForStart: true});
@@ -1223,17 +1650,44 @@ async function experimentInit() {
     text: 'Спасибо за участие!\n\nКнопка «Магия» не влияет на события: она использовалась, чтобы изучить, как люди принимают решения в ситуации неопределённости. Если вам предлагалось напечатать алфавит, это задание измеряло готовность прилагать усилия.\n\nНажмите пробел, чтобы завершить.',
     font: 'Arial',
     units: undefined, 
-    pos: [0, 0], draggable: false, height: 0.031,  wrapWidth: 1.4, ori: 0.0,
+    pos: [0, 0.22], draggable: false, height: 0.031,  wrapWidth: 1.4, ori: 0.0,
     languageStyle: 'LTR',
     color: new util.Color('white'),  opacity: undefined,
     depth: -1.0 
   });
   
+  thanks_code = new visual.TextStim({
+    win: psychoJS.window,
+    name: 'thanks_code',
+    text: '',
+    font: 'Arial',
+    units: undefined, 
+    pos: [0, (- 0.03)], draggable: false, height: 0.085,  wrapWidth: 1.4, ori: 0.0,
+    languageStyle: 'LTR',
+    color: new util.Color('gold'),  opacity: undefined,
+    depth: -2.0 
+  });
+  
+  thanks_note = new visual.TextStim({
+    win: psychoJS.window,
+    name: 'thanks_note',
+    text: '',
+    font: 'Arial',
+    units: undefined, 
+    pos: [0, (- 0.27)], draggable: false, height: 0.027,  wrapWidth: 1.4, ori: 0.0,
+    languageStyle: 'LTR',
+    color: new util.Color('white'),  opacity: undefined,
+    depth: -3.0 
+  });
+  
+  // Run 'Begin Experiment' code from code_datapipe
   TXT_THANKS_BASE = "Спасибо за участие!\n\nКнопка «Магия» не влияет на события: она использовалась, чтобы изучить, как люди принимают решения в ситуации неопределённости. Если вам предлагалось напечатать алфавит, это задание измеряло готовность прилагать усилия.\n\n";
   TXT_SAVING = "Сохраняем ответы, это займёт несколько секунд. Пожалуйста, не закрывайте окно.";
-  TXT_SAVED = "Ответы сохранены. Нажмите пробел, чтобы завершить.";
-  TXT_SAVE_FAILED = "Не удалось сохранить ответы: нет связи с сервером. Проверьте подключение к интернету и нажмите R, чтобы попробовать ещё раз, или пробел, чтобы завершить.";
+  TXT_SAVED = "Ответы сохранены. Ваш код участника:";
+  TXT_SAVE_FAILED = "Не удалось сохранить ответы: нет связи с сервером. Проверьте подключение к интернету и нажмите клавишу R (в русской раскладке К), чтобы отправить ещё раз. Код участника появится после сохранения.\n\nЕсли связь не восстановится, нажмите пробел и откройте ссылку исследования позже в этом же браузере: ответы отправятся без повторного прохождения.";
   TXT_SAVE_OFF = "Ответы не сохранены: эксперимент не подключён к хранилищу данных (не вписан ID DataPipe). Пожалуйста, сообщите об этом исследователю. Нажмите пробел, чтобы завершить.";
+  TXT_CODE_NOTE = "Запишите код или сделайте снимок экрана. По этому коду проводится розыгрыш среди участников исследования. Ссылка на Telegram-канал с правилами и итогами появится на следующей странице.\n\nПожалуйста, не рассказывайте о содержании исследования тем, кто ещё может его пройти.\n\nНажмите пробел, чтобы завершить.";
+  TXT_SAVE_REFUSED = "Сервер не принял ответы (ошибка: {err}). Пожалуйста, напишите об этом исследователю в Telegram: @politgoo\n\nОтветы хранятся в этом браузере. Нажмите клавишу R (в русской раскладке К), чтобы отправить ещё раз, или пробел, чтобы завершить: при следующем открытии ссылки в этом браузере ответы отправятся снова.";
   
   // Create some handy timers
   globalClock = new util.Clock();  // to track the time since experiment started
@@ -1269,6 +1723,7 @@ function welcomeRoutineBegin(snapshot) {
     welcome_key.rt = undefined;
     _welcome_key_allKeys = [];
     cond_wait_t = 0;
+    if (entry_stop === 1) { welcome_text.setText(TXT_STOP_MINOR); } else if (entry_stop === 2) { welcome_text.setText(TXT_STOP_AGE); } else if (entry_stop === 3) { welcome_text.setText(TXT_STOP_REPEAT_A + (repeat_code ? (TXT_STOP_REPEAT_CODE + repeat_code.slice(0, 3) + ' ' + repeat_code.slice(3) + '\n\n') : '') + TXT_STOP_REPEAT_B); }
     
     psychoJS.experiment.addData('welcome.started', globalClock.getTime());
     welcomeMaxDuration = null
@@ -1333,7 +1788,7 @@ function welcomeRoutineEachFrame() {
       }
     }
     
-    if (cond_pending && t < 5) { continueRoutine = true; cond_wait_t = t; }
+    if (entry_stop) { continueRoutine = true; } else if (cond_pending && t < 5) { continueRoutine = true; cond_wait_t = t; }
     
     // check for quit (typically the Esc key)
     if (psychoJS.experiment.experimentEnded || psychoJS.eventManager.getKeys({keyList:['escape']}).length > 0) {
@@ -1389,6 +1844,154 @@ function welcomeRoutineEnd(snapshot) {
     psychoJS.experiment.addData('cond_wait', cond_wait_t);
     
     // the Routine "welcome" was not non-slip safe, so reset the non-slip timer
+    routineTimer.reset();
+    
+    // Routines running outside a loop should always advance the datafile row
+    if (currentLoop === psychoJS.experiment) {
+      psychoJS.experiment.nextEntry(snapshot);
+    }
+    return Scheduler.Event.NEXT;
+  }
+}
+
+
+var consentMaxDurationReached;
+var _consent_key_allKeys;
+var consentMaxDuration;
+var consentComponents;
+function consentRoutineBegin(snapshot) {
+  return async function () {
+    TrialHandler.fromSnapshot(snapshot); // ensure that .thisN vals are up to date
+    
+    //--- Prepare to start Routine 'consent' ---
+    t = 0;
+    frameN = -1;
+    continueRoutine = true; // until we're told otherwise
+    // keep track of whether this Routine was forcibly ended
+    routineForceEnded = false;
+    consentClock.reset();
+    routineTimer.reset();
+    consentMaxDurationReached = false;
+    // update component parameters for each repeat
+    consent_key.keys = undefined;
+    consent_key.rt = undefined;
+    _consent_key_allKeys = [];
+    psychoJS.experiment.addData('consent.started', globalClock.getTime());
+    consentMaxDuration = null
+    // keep track of which components have finished
+    consentComponents = [];
+    consentComponents.push(consent_text);
+    consentComponents.push(consent_key);
+    
+    for (const thisComponent of consentComponents)
+      if ('status' in thisComponent)
+        thisComponent.status = PsychoJS.Status.NOT_STARTED;
+    return Scheduler.Event.NEXT;
+  }
+}
+
+
+function consentRoutineEachFrame() {
+  return async function () {
+    //--- Loop for each frame of Routine 'consent' ---
+    // get current time
+    t = consentClock.getTime();
+    frameN = frameN + 1;// number of completed frames (so 0 is the first frame)
+    // update/draw components on each frame
+    
+    // *consent_text* updates
+    if (t >= 0.0 && consent_text.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      consent_text.tStart = t;  // (not accounting for frame time here)
+      consent_text.frameNStart = frameN;  // exact frame index
+      
+      consent_text.setAutoDraw(true);
+    }
+    
+    
+    // if consent_text is active this frame...
+    if (consent_text.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
+    // *consent_key* updates
+    if (t >= 0.0 && consent_key.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      consent_key.tStart = t;  // (not accounting for frame time here)
+      consent_key.frameNStart = frameN;  // exact frame index
+      
+      // keyboard checking is just starting
+      psychoJS.window.callOnFlip(function() { consent_key.clock.reset(); });  // t=0 on next screen flip
+      psychoJS.window.callOnFlip(function() { consent_key.start(); }); // start on screen flip
+      psychoJS.window.callOnFlip(function() { consent_key.clearEvents(); });
+    }
+    
+    // if consent_key is active this frame...
+    if (consent_key.status === PsychoJS.Status.STARTED) {
+      let theseKeys = consent_key.getKeys({keyList: 'space', waitRelease: false});
+      _consent_key_allKeys = _consent_key_allKeys.concat(theseKeys);
+      if (_consent_key_allKeys.length > 0) {
+        consent_key.keys = _consent_key_allKeys[_consent_key_allKeys.length - 1].name;  // just the last key pressed
+        consent_key.rt = _consent_key_allKeys[_consent_key_allKeys.length - 1].rt;
+        consent_key.duration = _consent_key_allKeys[_consent_key_allKeys.length - 1].duration;
+        // a response ends the routine
+        continueRoutine = false;
+      }
+    }
+    
+    // check for quit (typically the Esc key)
+    if (psychoJS.experiment.experimentEnded || psychoJS.eventManager.getKeys({keyList:['escape']}).length > 0) {
+      return quitPsychoJS('The [Escape] key was pressed. Goodbye!', false);
+    }
+    
+    // check if the Routine should terminate
+    if (!continueRoutine) {  // a component has requested a forced-end of Routine
+      routineForceEnded = true;
+      return Scheduler.Event.NEXT;
+    }
+    
+    continueRoutine = false;  // reverts to True if at least one component still running
+    for (const thisComponent of consentComponents)
+      if ('status' in thisComponent && thisComponent.status !== PsychoJS.Status.FINISHED) {
+        continueRoutine = true;
+        break;
+      }
+    
+    // refresh the screen if continuing
+    if (continueRoutine) {
+      return Scheduler.Event.FLIP_REPEAT;
+    } else {
+      return Scheduler.Event.NEXT;
+    }
+  };
+}
+
+
+function consentRoutineEnd(snapshot) {
+  return async function () {
+    //--- Ending Routine 'consent' ---
+    for (const thisComponent of consentComponents) {
+      if (typeof thisComponent.setAutoDraw === 'function') {
+        thisComponent.setAutoDraw(false);
+      }
+    }
+    psychoJS.experiment.addData('consent.stopped', globalClock.getTime());
+    // update the trial handler
+    if (currentLoop instanceof MultiStairHandler) {
+      currentLoop.addResponse(consent_key.corr, level);
+    }
+    psychoJS.experiment.addData('consent_key.keys', consent_key.keys);
+    if (typeof consent_key.keys !== 'undefined') {  // we had a response
+        psychoJS.experiment.addData('consent_key.rt', consent_key.rt);
+        psychoJS.experiment.addData('consent_key.duration', consent_key.duration);
+        routineTimer.reset();
+        }
+    
+    consent_key.stop();
+    // Run 'End Routine' code from code_consent
+    psychoJS.experiment.addData('consent_time', t);
+    
+    // the Routine "consent" was not non-slip safe, so reset the non-slip timer
     routineTimer.reset();
     
     // Routines running outside a loop should always advance the datafile row
@@ -2640,6 +3243,11 @@ function tob_instr_beforeRoutineEnd(snapshot) {
 
 
 var tob_item_beforeMaxDurationReached;
+var prog_i;
+var prog_txt;
+var prog_w;
+var prog_pos;
+var prog_size;
 var _tob_key_before_allKeys;
 var resp;
 var keyI;
@@ -2659,6 +3267,16 @@ function tob_item_beforeRoutineBegin(snapshot) {
     routineTimer.reset();
     tob_item_beforeMaxDurationReached = false;
     // update component parameters for each repeat
+    // Run 'Begin Routine' code from code_prog_tob_before
+    prog_i = tob_items_before.thisN + 1;
+    prog_txt = String(prog_i) + '/26';
+    prog_w = 0.5 * prog_i / 26.0;
+    prog_pos = [-0.29 + prog_w / 2.0, 0.42];
+    prog_size = [prog_w, 0.014];
+    
+    tob_prog_fill_before.setPos(prog_pos);
+    tob_prog_fill_before.setSize(prog_size);
+    tob_prog_text_before.setText(prog_txt);
     tob_text_before.setText(text);
     tob_slider_before.reset()
     tob_key_before.keys = undefined;
@@ -2672,6 +3290,9 @@ function tob_item_beforeRoutineBegin(snapshot) {
     tob_item_beforeMaxDuration = null
     // keep track of which components have finished
     tob_item_beforeComponents = [];
+    tob_item_beforeComponents.push(tob_prog_track_before);
+    tob_item_beforeComponents.push(tob_prog_fill_before);
+    tob_item_beforeComponents.push(tob_prog_text_before);
     tob_item_beforeComponents.push(tob_text_before);
     tob_item_beforeComponents.push(tob_slider_before);
     tob_item_beforeComponents.push(tob_hint_before);
@@ -2692,6 +3313,51 @@ function tob_item_beforeRoutineEachFrame() {
     t = tob_item_beforeClock.getTime();
     frameN = frameN + 1;// number of completed frames (so 0 is the first frame)
     // update/draw components on each frame
+    
+    // *tob_prog_track_before* updates
+    if (t >= 0.0 && tob_prog_track_before.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      tob_prog_track_before.tStart = t;  // (not accounting for frame time here)
+      tob_prog_track_before.frameNStart = frameN;  // exact frame index
+      
+      tob_prog_track_before.setAutoDraw(true);
+    }
+    
+    
+    // if tob_prog_track_before is active this frame...
+    if (tob_prog_track_before.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
+    // *tob_prog_fill_before* updates
+    if (t >= 0.0 && tob_prog_fill_before.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      tob_prog_fill_before.tStart = t;  // (not accounting for frame time here)
+      tob_prog_fill_before.frameNStart = frameN;  // exact frame index
+      
+      tob_prog_fill_before.setAutoDraw(true);
+    }
+    
+    
+    // if tob_prog_fill_before is active this frame...
+    if (tob_prog_fill_before.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
+    // *tob_prog_text_before* updates
+    if (t >= 0.0 && tob_prog_text_before.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      tob_prog_text_before.tStart = t;  // (not accounting for frame time here)
+      tob_prog_text_before.frameNStart = frameN;  // exact frame index
+      
+      tob_prog_text_before.setAutoDraw(true);
+    }
+    
+    
+    // if tob_prog_text_before is active this frame...
+    if (tob_prog_text_before.status === PsychoJS.Status.STARTED) {
+    }
+    
     
     // *tob_text_before* updates
     if (t >= 0.0 && tob_text_before.status === PsychoJS.Status.NOT_STARTED) {
@@ -2999,6 +3665,16 @@ function neu_item_beforeRoutineBegin(snapshot) {
     routineTimer.reset();
     neu_item_beforeMaxDurationReached = false;
     // update component parameters for each repeat
+    // Run 'Begin Routine' code from code_prog_neu_before
+    prog_i = neu_items_before.thisN + 1;
+    prog_txt = String(prog_i) + '/26';
+    prog_w = 0.5 * prog_i / 26.0;
+    prog_pos = [-0.29 + prog_w / 2.0, 0.42];
+    prog_size = [prog_w, 0.014];
+    
+    neu_prog_fill_before.setPos(prog_pos);
+    neu_prog_fill_before.setSize(prog_size);
+    neu_prog_text_before.setText(prog_txt);
     neu_text_before.setText(text);
     neu_slider_before.reset()
     neu_key_before.keys = undefined;
@@ -3012,6 +3688,9 @@ function neu_item_beforeRoutineBegin(snapshot) {
     neu_item_beforeMaxDuration = null
     // keep track of which components have finished
     neu_item_beforeComponents = [];
+    neu_item_beforeComponents.push(neu_prog_track_before);
+    neu_item_beforeComponents.push(neu_prog_fill_before);
+    neu_item_beforeComponents.push(neu_prog_text_before);
     neu_item_beforeComponents.push(neu_text_before);
     neu_item_beforeComponents.push(neu_slider_before);
     neu_item_beforeComponents.push(neu_hint_before);
@@ -3032,6 +3711,51 @@ function neu_item_beforeRoutineEachFrame() {
     t = neu_item_beforeClock.getTime();
     frameN = frameN + 1;// number of completed frames (so 0 is the first frame)
     // update/draw components on each frame
+    
+    // *neu_prog_track_before* updates
+    if (t >= 0.0 && neu_prog_track_before.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      neu_prog_track_before.tStart = t;  // (not accounting for frame time here)
+      neu_prog_track_before.frameNStart = frameN;  // exact frame index
+      
+      neu_prog_track_before.setAutoDraw(true);
+    }
+    
+    
+    // if neu_prog_track_before is active this frame...
+    if (neu_prog_track_before.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
+    // *neu_prog_fill_before* updates
+    if (t >= 0.0 && neu_prog_fill_before.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      neu_prog_fill_before.tStart = t;  // (not accounting for frame time here)
+      neu_prog_fill_before.frameNStart = frameN;  // exact frame index
+      
+      neu_prog_fill_before.setAutoDraw(true);
+    }
+    
+    
+    // if neu_prog_fill_before is active this frame...
+    if (neu_prog_fill_before.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
+    // *neu_prog_text_before* updates
+    if (t >= 0.0 && neu_prog_text_before.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      neu_prog_text_before.tStart = t;  // (not accounting for frame time here)
+      neu_prog_text_before.frameNStart = frameN;  // exact frame index
+      
+      neu_prog_text_before.setAutoDraw(true);
+    }
+    
+    
+    // if neu_prog_text_before is active this frame...
+    if (neu_prog_text_before.status === PsychoJS.Status.STARTED) {
+    }
+    
     
     // *neu_text_before* updates
     if (t >= 0.0 && neu_text_before.status === PsychoJS.Status.NOT_STARTED) {
@@ -4072,6 +4796,16 @@ function tob_item_afterRoutineBegin(snapshot) {
     routineTimer.reset();
     tob_item_afterMaxDurationReached = false;
     // update component parameters for each repeat
+    // Run 'Begin Routine' code from code_prog_tob_after
+    prog_i = tob_items_after.thisN + 1;
+    prog_txt = String(prog_i) + '/26';
+    prog_w = 0.5 * prog_i / 26.0;
+    prog_pos = [-0.29 + prog_w / 2.0, 0.42];
+    prog_size = [prog_w, 0.014];
+    
+    tob_prog_fill_after.setPos(prog_pos);
+    tob_prog_fill_after.setSize(prog_size);
+    tob_prog_text_after.setText(prog_txt);
     tob_text_after.setText(text);
     tob_slider_after.reset()
     tob_key_after.keys = undefined;
@@ -4085,6 +4819,9 @@ function tob_item_afterRoutineBegin(snapshot) {
     tob_item_afterMaxDuration = null
     // keep track of which components have finished
     tob_item_afterComponents = [];
+    tob_item_afterComponents.push(tob_prog_track_after);
+    tob_item_afterComponents.push(tob_prog_fill_after);
+    tob_item_afterComponents.push(tob_prog_text_after);
     tob_item_afterComponents.push(tob_text_after);
     tob_item_afterComponents.push(tob_slider_after);
     tob_item_afterComponents.push(tob_hint_after);
@@ -4105,6 +4842,51 @@ function tob_item_afterRoutineEachFrame() {
     t = tob_item_afterClock.getTime();
     frameN = frameN + 1;// number of completed frames (so 0 is the first frame)
     // update/draw components on each frame
+    
+    // *tob_prog_track_after* updates
+    if (t >= 0.0 && tob_prog_track_after.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      tob_prog_track_after.tStart = t;  // (not accounting for frame time here)
+      tob_prog_track_after.frameNStart = frameN;  // exact frame index
+      
+      tob_prog_track_after.setAutoDraw(true);
+    }
+    
+    
+    // if tob_prog_track_after is active this frame...
+    if (tob_prog_track_after.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
+    // *tob_prog_fill_after* updates
+    if (t >= 0.0 && tob_prog_fill_after.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      tob_prog_fill_after.tStart = t;  // (not accounting for frame time here)
+      tob_prog_fill_after.frameNStart = frameN;  // exact frame index
+      
+      tob_prog_fill_after.setAutoDraw(true);
+    }
+    
+    
+    // if tob_prog_fill_after is active this frame...
+    if (tob_prog_fill_after.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
+    // *tob_prog_text_after* updates
+    if (t >= 0.0 && tob_prog_text_after.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      tob_prog_text_after.tStart = t;  // (not accounting for frame time here)
+      tob_prog_text_after.frameNStart = frameN;  // exact frame index
+      
+      tob_prog_text_after.setAutoDraw(true);
+    }
+    
+    
+    // if tob_prog_text_after is active this frame...
+    if (tob_prog_text_after.status === PsychoJS.Status.STARTED) {
+    }
+    
     
     // *tob_text_after* updates
     if (t >= 0.0 && tob_text_after.status === PsychoJS.Status.NOT_STARTED) {
@@ -4412,6 +5194,16 @@ function neu_item_afterRoutineBegin(snapshot) {
     routineTimer.reset();
     neu_item_afterMaxDurationReached = false;
     // update component parameters for each repeat
+    // Run 'Begin Routine' code from code_prog_neu_after
+    prog_i = neu_items_after.thisN + 1;
+    prog_txt = String(prog_i) + '/26';
+    prog_w = 0.5 * prog_i / 26.0;
+    prog_pos = [-0.29 + prog_w / 2.0, 0.42];
+    prog_size = [prog_w, 0.014];
+    
+    neu_prog_fill_after.setPos(prog_pos);
+    neu_prog_fill_after.setSize(prog_size);
+    neu_prog_text_after.setText(prog_txt);
     neu_text_after.setText(text);
     neu_slider_after.reset()
     neu_key_after.keys = undefined;
@@ -4425,6 +5217,9 @@ function neu_item_afterRoutineBegin(snapshot) {
     neu_item_afterMaxDuration = null
     // keep track of which components have finished
     neu_item_afterComponents = [];
+    neu_item_afterComponents.push(neu_prog_track_after);
+    neu_item_afterComponents.push(neu_prog_fill_after);
+    neu_item_afterComponents.push(neu_prog_text_after);
     neu_item_afterComponents.push(neu_text_after);
     neu_item_afterComponents.push(neu_slider_after);
     neu_item_afterComponents.push(neu_hint_after);
@@ -4445,6 +5240,51 @@ function neu_item_afterRoutineEachFrame() {
     t = neu_item_afterClock.getTime();
     frameN = frameN + 1;// number of completed frames (so 0 is the first frame)
     // update/draw components on each frame
+    
+    // *neu_prog_track_after* updates
+    if (t >= 0.0 && neu_prog_track_after.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      neu_prog_track_after.tStart = t;  // (not accounting for frame time here)
+      neu_prog_track_after.frameNStart = frameN;  // exact frame index
+      
+      neu_prog_track_after.setAutoDraw(true);
+    }
+    
+    
+    // if neu_prog_track_after is active this frame...
+    if (neu_prog_track_after.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
+    // *neu_prog_fill_after* updates
+    if (t >= 0.0 && neu_prog_fill_after.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      neu_prog_fill_after.tStart = t;  // (not accounting for frame time here)
+      neu_prog_fill_after.frameNStart = frameN;  // exact frame index
+      
+      neu_prog_fill_after.setAutoDraw(true);
+    }
+    
+    
+    // if neu_prog_fill_after is active this frame...
+    if (neu_prog_fill_after.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
+    // *neu_prog_text_after* updates
+    if (t >= 0.0 && neu_prog_text_after.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      neu_prog_text_after.tStart = t;  // (not accounting for frame time here)
+      neu_prog_text_after.frameNStart = frameN;  // exact frame index
+      
+      neu_prog_text_after.setAutoDraw(true);
+    }
+    
+    
+    // if neu_prog_text_after is active this frame...
+    if (neu_prog_text_after.status === PsychoJS.Status.STARTED) {
+    }
+    
     
     // *neu_text_after* updates
     if (t >= 0.0 && neu_text_after.status === PsychoJS.Status.NOT_STARTED) {
@@ -4974,6 +5814,9 @@ function thanksRoutineBegin(snapshot) {
     psychoJS.eventManager.clearEvents();
     hist_update('d');
     dp_shown = '';
+    psychoJS.experiment.addData('utc_end_ms', Date.now());
+    psychoJS.experiment.addData('view_scale_min', Math.round(view_scale_min * 1000) / 1000);
+    psychoJS.experiment.addData('win_w_end', window.innerWidth); psychoJS.experiment.addData('win_h_end', window.innerHeight);
     dp_send('');
     
     psychoJS.experiment.addData('thanks.started', globalClock.getTime());
@@ -4981,6 +5824,8 @@ function thanksRoutineBegin(snapshot) {
     // keep track of which components have finished
     thanksComponents = [];
     thanksComponents.push(thanks_text);
+    thanksComponents.push(thanks_code);
+    thanksComponents.push(thanks_note);
     
     for (const thisComponent of thanksComponents)
       if ('status' in thisComponent)
@@ -5012,9 +5857,50 @@ function thanksRoutineEachFrame() {
     if (thanks_text.status === PsychoJS.Status.STARTED) {
     }
     
+    
+    // *thanks_code* updates
+    if (t >= 0.0 && thanks_code.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      thanks_code.tStart = t;  // (not accounting for frame time here)
+      thanks_code.frameNStart = frameN;  // exact frame index
+      
+      thanks_code.setAutoDraw(true);
+    }
+    
+    
+    // if thanks_code is active this frame...
+    if (thanks_code.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
+    // *thanks_note* updates
+    if (t >= 0.0 && thanks_note.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      thanks_note.tStart = t;  // (not accounting for frame time here)
+      thanks_note.frameNStart = frameN;  // exact frame index
+      
+      thanks_note.setAutoDraw(true);
+    }
+    
+    
+    // if thanks_note is active this frame...
+    if (thanks_note.status === PsychoJS.Status.STARTED) {
+    }
+    
     // Run 'Each Frame' code from code_datapipe
-    var _msg = (dp_state === 'ok') ? TXT_SAVED : ((dp_state === 'failed') ? TXT_SAVE_FAILED : ((dp_state === 'off') ? TXT_SAVE_OFF : TXT_SAVING));
-    if (_msg !== dp_shown) { thanks_text.setText(TXT_THANKS_BASE + _msg); dp_shown = _msg; }
+    if (dp_state !== dp_shown) {
+      dp_shown = dp_state;
+      if (dp_state === 'ok') {
+        thanks_text.setText(TXT_THANKS_BASE + TXT_SAVED);
+        thanks_code.setText(raffle_code.slice(0, 3) + ' ' + raffle_code.slice(3));
+        thanks_note.setText(TXT_CODE_NOTE);
+      } else {
+        thanks_code.setText(''); thanks_note.setText('');
+        // сбой сети и отказ сервера различаются: при отказе участник видит код ошибки и просьбу написать исследователю
+        var _fail = (dp_error && dp_error !== 'network') ? TXT_SAVE_REFUSED.replace('{err}', String(dp_error)) : TXT_SAVE_FAILED;
+        thanks_text.setText(TXT_THANKS_BASE + ((dp_state === 'failed') ? _fail : ((dp_state === 'off') ? TXT_SAVE_OFF : TXT_SAVING)));
+      }
+    }
     var _tk = psychoJS.eventManager.getKeys({keyList: ['space', 'r']});
     if (dp_state === 'failed' && _tk.indexOf('r') >= 0) { dp_send(''); }
     else if (dp_state !== 'sending' && _tk.indexOf('space') >= 0) { continueRoutine = false; }
@@ -5056,6 +5942,8 @@ function thanksRoutineEnd(snapshot) {
       }
     }
     psychoJS.experiment.addData('thanks.stopped', globalClock.getTime());
+    if (!nDebug && dp_state !== 'off') { try { psychoJS.setRedirectUrls(window.location.origin + window.location.pathname + '?done=1' + ((dp_state === 'ok') ? '&c=' + raffle_code : ''), undefined); } catch (e) {} }
+    
     // the Routine "thanks" was not non-slip safe, so reset the non-slip timer
     routineTimer.reset();
     
