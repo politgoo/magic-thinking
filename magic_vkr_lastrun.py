@@ -1,8 +1,8 @@
-﻿#!/usr/bin/env python
+#!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
 This experiment was created using PsychoPy3 Experiment Builder (v2025.1.1),
-    on Fri Oct 23 18:37:14 2026
+    on Tue Dec  1 21:50:12 2026
 If you publish work using this script the most relevant publication is:
 
     Peirce J, Gray JR, Simpson S, MacAskill M, Höchenberger R, Sogo H, Kastman E, Lindeløv JK. (2019) 
@@ -46,7 +46,6 @@ expVersion = ''
 runAtExit = []
 # information about this experiment
 expInfo = {
-    'имя|req': '',
     'пол|req': ['женский', 'мужской', 'не указывать'],
     'возраст|req': '',
     'date|hid': data.getDateStr(),
@@ -131,7 +130,7 @@ def setupData(expInfo, dataDir=None):
     thisExp = data.ExperimentHandler(
         name=expName, version=expVersion,
         extraInfo=expInfo, runtimeInfo=None,
-        originPath='/Users/arinasevruk/Desktop/Магия/ВКР_эксперимент_PsychoPy/magic_vkr_lastrun.py',
+        originPath='/home/claude/work/exp1201/site/magic_vkr.psyexp',
         savePickle=True, saveWideText=True,
         dataFileName=dataDir + os.sep + filename, sortColumns='time'
     )
@@ -266,6 +265,12 @@ def setupDevices(expInfo, thisExp, win):
         welcome_key = deviceManager.addDevice(
             deviceClass='keyboard',
             deviceName='welcome_key',
+        )
+    if deviceManager.getDevice('consent_key') is None:
+        # initialise consent_key
+        consent_key = deviceManager.addDevice(
+            deviceClass='keyboard',
+            deviceName='consent_key',
         )
     if deviceManager.getDevice('tob_instr_key_before') is None:
         # initialise tob_instr_key_before
@@ -423,23 +428,31 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     # Start Code - component code to be run after the window creation
     
     # --- Initialize components for Routine "welcome" ---
-    welcome_text = visual.TextStim(win=win, name='welcome_text',
-        text='Здравствуйте! Это исследование принятия решений, оно займёт около 10 минут.\n\nДанные анонимны и используются только в обобщённом виде. Продолжая, вы даёте согласие на участие.\n\nПожалуйста, проходите исследование на компьютере или ноутбуке.\n\nЧтобы начать, нажмите пробел.',
-        font='Arial',
-        pos=(0, 0), draggable=False, height=0.031, wrapWidth=1.4, ori=0.0, 
-        color='white', colorSpace='rgb', opacity=None, 
-        languageStyle='LTR',
-        depth=0.0);
+    welcome_text = visual.TextBox2(
+         win, text='Здравствуйте! Это исследование о том, как люди принимают решения. Его проводит Арина Севрюк, магистрантка факультета психологии РАНХиГС. Прохождение займёт от 15 до 20 минут.\n\nПожалуйста, проверьте условия участия:\n\n•  вам исполнилось 18 лет\n•  вы открыли исследование на компьютере или ноутбуке с клавиатурой\n•  вы проходите его в первый раз (засчитывается одно полное прохождение)\n•  у вас есть 20 минут без перерывов, и вы не будете переключаться на другие вкладки и окна\n\nЕсли всё так, нажмите пробел.', placeholder='Type here...', font='Arial',
+         ori=0.0, pos=(0, -0.06), draggable=False,      letterHeight=0.03,
+         size=(1.3, 0.62), borderWidth=2.0,
+         color='white', colorSpace='rgb',
+         opacity=None,
+         bold=False, italic=False,
+         lineSpacing=1.0, speechPoint=None,
+         padding=0.02, alignment='top-left',
+         anchor='center', overflow='visible',
+         fillColor=None, borderColor=None,
+         flipHoriz=False, flipVert=False, languageStyle='LTR',
+         editable=False,
+         name='welcome_text',
+         depth=0, autoLog=True,
+    )
     welcome_key = keyboard.Keyboard(deviceName='welcome_key')
     # Run 'Begin Experiment' code from code_assign
     import random, uuid
     g = str(expInfo.get('group', '')).strip()
     group_source = 'url'
-    _name = str(expInfo.get('имя', '')).strip()
     _sex = str(expInfo.get('пол', '')).strip()
     _age = str(expInfo.get('возраст', '')).strip()
-    nDebug = 1 if _name == '0' else 0
-    thisExp.addData('name', _name)
+    nDebug = 1 if _age == '0' else 0
+    thisExp.addData('age_block_prev', 0)
     thisExp.addData('sex', {'женский': 'f', 'мужской': 'm', 'не указывать': 'na'}.get(_sex, _sex))
     thisExp.addData('age', _age)
     thisExp.addData('age_ok', 1 if (_age.isdigit() and 18 <= int(_age) <= 99) else 0)
@@ -471,9 +484,27 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     prev_completed = 0
     thisExp.addData('session_id', session_id)
     thisExp.addData('prev_starts', 0); thisExp.addData('prev_choice_seen', 0); thisExp.addData('prev_completed', 0)
-    thisExp.addData('name_hash', ''); thisExp.addData('browser_prev_starts', 0)
     cond_pending = False
     
+    
+    # --- Initialize components for Routine "consent" ---
+    consent_text = visual.TextBox2(
+         win, text='Участие добровольное. Вы можете прекратить его в любой момент, закрыв вкладку, и тогда ваши ответы не сохранятся.\n\nИмя и контакты не запрашиваются. Студенты, которые участвуют за баллы, в конце указывают номер строки в списке группы. Он нужен только для начисления баллов и не публикуется. Ответы анализируются в обобщённом виде, а обезличенные данные могут быть опубликованы вместе с результатами работы.\n\nПравильных и неправильных ответов здесь нет. Читайте текст на каждом экране и отвечайте так, как думаете. Программа отмечает ответы, данные без чтения заданий, и такие прохождения не засчитываются.\n\nЕсли связь с интернетом прервётся, продолжайте отвечать: ответы хранятся в браузере и отправляются на последнем экране. Страницу обновлять не нужно, иначе прохождение начнётся заново.\n\nВопросы можно задать исследователю в Telegram: @politgoo\n\nНажимая пробел, вы подтверждаете, что вам исполнилось 18 лет и что вы согласны участвовать.', placeholder='Type here...', font='Arial',
+         ori=0.0, pos=(0, -0.07), draggable=False,      letterHeight=0.027,
+         size=(1.3, 0.7), borderWidth=2.0,
+         color='white', colorSpace='rgb',
+         opacity=None,
+         bold=False, italic=False,
+         lineSpacing=1.0, speechPoint=None,
+         padding=0.02, alignment='top-left',
+         anchor='center', overflow='visible',
+         fillColor=None, borderColor=None,
+         flipHoriz=False, flipVert=False, languageStyle='LTR',
+         editable=False,
+         name='consent_text',
+         depth=0, autoLog=True,
+    )
+    consent_key = keyboard.Keyboard(deviceName='consent_key')
     
     # --- Initialize components for Routine "debug_pick" ---
     debug_text = visual.TextStim(win=win, name='debug_text',
@@ -588,27 +619,48 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     tob_instr_key_before = keyboard.Keyboard(deviceName='tob_instr_key_before')
     
     # --- Initialize components for Routine "tob_item_before" ---
+    tob_prog_track_before = visual.Rect(
+        win=win, name='tob_prog_track_before',
+        width=(0.5, 0.014)[0], height=(0.5, 0.014)[1],
+        ori=0.0, pos=(-0.03999999999999998, 0.42), draggable=False, anchor='center',
+        lineWidth=0.0,
+        colorSpace='rgb', lineColor='#3a3a3a', fillColor='#3a3a3a',
+        opacity=None, depth=-1.0, interpolate=True)
+    tob_prog_fill_before = visual.Rect(
+        win=win, name='tob_prog_fill_before',
+        width=[1.0, 1.0][0], height=[1.0, 1.0][1],
+        ori=0.0, pos=[0,0], draggable=False, anchor='center',
+        lineWidth=0.0,
+        colorSpace='rgb', lineColor='lightgrey', fillColor='lightgrey',
+        opacity=None, depth=-2.0, interpolate=True)
+    tob_prog_text_before = visual.TextStim(win=win, name='tob_prog_text_before',
+        text='',
+        font='Arial',
+        pos=(0.27, 0.42), draggable=False, height=0.026, wrapWidth=1.4, ori=0.0, 
+        color='lightgrey', colorSpace='rgb', opacity=None, 
+        languageStyle='LTR',
+        depth=-3.0);
     tob_text_before = visual.TextStim(win=win, name='tob_text_before',
         text='',
         font='Arial',
         pos=(0, 0.2), draggable=False, height=0.04, wrapWidth=1.3, ori=0.0, 
         color='white', colorSpace='rgb', opacity=None, 
         languageStyle='LTR',
-        depth=0.0);
+        depth=-4.0);
     tob_slider_before = visual.Slider(win=win, name='tob_slider_before',
         startValue=None, size=(1.3, 0.06), pos=(0, -0.12), units=win.units,
         labels=['1\nабсолютно\nне согласен', '2\nне согласен', '3\nскорее\nне согласен', '4\nне знаю,\nне уверен', '5\nскорее\nсогласен', '6\nсогласен', '7\nабсолютно\nсогласен'], ticks=(1, 2, 3, 4, 5, 6, 7), granularity=1.0,
         style='rating', styleTweaks=[], opacity=None,
         labelColor='white', markerColor='Red', lineColor='White', colorSpace='rgb',
         font='Arial', labelHeight=0.025,
-        flip=False, ori=0.0, depth=-1, readOnly=False)
+        flip=False, ori=0.0, depth=-5, readOnly=False)
     tob_hint_before = visual.TextStim(win=win, name='tob_hint_before',
         text='Стрелки влево и вправо или клавиши 1–7: выбрать ответ.  Пробел: подтвердить',
         font='Arial',
         pos=(0, -0.4), draggable=False, height=0.026, wrapWidth=1.4, ori=0.0, 
         color='lightgrey', colorSpace='rgb', opacity=None, 
         languageStyle='LTR',
-        depth=-2.0);
+        depth=-6.0);
     tob_key_before = keyboard.Keyboard(deviceName='tob_key_before')
     
     # --- Initialize components for Routine "neu_instr_before" ---
@@ -631,27 +683,48 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     neu_instr_key_before = keyboard.Keyboard(deviceName='neu_instr_key_before')
     
     # --- Initialize components for Routine "neu_item_before" ---
+    neu_prog_track_before = visual.Rect(
+        win=win, name='neu_prog_track_before',
+        width=(0.5, 0.014)[0], height=(0.5, 0.014)[1],
+        ori=0.0, pos=(-0.03999999999999998, 0.42), draggable=False, anchor='center',
+        lineWidth=0.0,
+        colorSpace='rgb', lineColor='#3a3a3a', fillColor='#3a3a3a',
+        opacity=None, depth=-1.0, interpolate=True)
+    neu_prog_fill_before = visual.Rect(
+        win=win, name='neu_prog_fill_before',
+        width=[1.0, 1.0][0], height=[1.0, 1.0][1],
+        ori=0.0, pos=[0,0], draggable=False, anchor='center',
+        lineWidth=0.0,
+        colorSpace='rgb', lineColor='lightgrey', fillColor='lightgrey',
+        opacity=None, depth=-2.0, interpolate=True)
+    neu_prog_text_before = visual.TextStim(win=win, name='neu_prog_text_before',
+        text='',
+        font='Arial',
+        pos=(0.27, 0.42), draggable=False, height=0.026, wrapWidth=1.4, ori=0.0, 
+        color='lightgrey', colorSpace='rgb', opacity=None, 
+        languageStyle='LTR',
+        depth=-3.0);
     neu_text_before = visual.TextStim(win=win, name='neu_text_before',
         text='',
         font='Arial',
         pos=(0, 0.2), draggable=False, height=0.04, wrapWidth=1.3, ori=0.0, 
         color='white', colorSpace='rgb', opacity=None, 
         languageStyle='LTR',
-        depth=0.0);
+        depth=-4.0);
     neu_slider_before = visual.Slider(win=win, name='neu_slider_before',
         startValue=None, size=(1.3, 0.06), pos=(0, -0.12), units=win.units,
         labels=['1\nабсолютно\nне согласен', '2\nне согласен', '3\nскорее\nне согласен', '4\nне знаю,\nне уверен', '5\nскорее\nсогласен', '6\nсогласен', '7\nабсолютно\nсогласен'], ticks=(1, 2, 3, 4, 5, 6, 7), granularity=1.0,
         style='rating', styleTweaks=[], opacity=None,
         labelColor='white', markerColor='Red', lineColor='White', colorSpace='rgb',
         font='Arial', labelHeight=0.025,
-        flip=False, ori=0.0, depth=-1, readOnly=False)
+        flip=False, ori=0.0, depth=-5, readOnly=False)
     neu_hint_before = visual.TextStim(win=win, name='neu_hint_before',
         text='Стрелки влево и вправо или клавиши 1–7: выбрать ответ.  Пробел: подтвердить',
         font='Arial',
         pos=(0, -0.4), draggable=False, height=0.026, wrapWidth=1.4, ori=0.0, 
         color='lightgrey', colorSpace='rgb', opacity=None, 
         languageStyle='LTR',
-        depth=-2.0);
+        depth=-6.0);
     neu_key_before = keyboard.Keyboard(deviceName='neu_key_before')
     
     # --- Initialize components for Routine "control_q" ---
@@ -834,63 +907,6 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
         return ('typed', len(letters), passes, k, acc, d, upper)
     
     
-    # --- Initialize components for Routine "rating" ---
-    rating_text = visual.TextStim(win=win, name='rating_text',
-        text='Оцените приятное событие, о котором вы думали.',
-        font='Arial',
-        pos=(0, 0.38), draggable=False, height=0.031, wrapWidth=1.3, ori=0.0, 
-        color='white', colorSpace='rgb', opacity=None, 
-        languageStyle='LTR',
-        depth=0.0);
-    lbl_imp = visual.TextStim(win=win, name='lbl_imp',
-        text='Насколько оно для вас важно?',
-        font='Arial',
-        pos=(0, 0.22), draggable=False, height=0.03, wrapWidth=1.4, ori=0.0, 
-        color='white', colorSpace='rgb', opacity=None, 
-        languageStyle='LTR',
-        depth=-1.0);
-    importance = visual.Slider(win=win, name='importance',
-        startValue=None, size=(1.0, 0.05), pos=(0, 0.1), units=win.units,
-        labels=['совсем не важно', 'крайне важно'], ticks=(0, 100), granularity=1.0,
-        style='slider', styleTweaks=[], opacity=None,
-        labelColor='white', markerColor='Red', lineColor='White', colorSpace='rgb',
-        font='Arial', labelHeight=0.025,
-        flip=False, ori=0.0, depth=-2, readOnly=False)
-    lbl_ctrl = visual.TextStim(win=win, name='lbl_ctrl',
-        text='Насколько его исход зависит от вас?',
-        font='Arial',
-        pos=(0, -0.08), draggable=False, height=0.03, wrapWidth=1.4, ori=0.0, 
-        color='white', colorSpace='rgb', opacity=None, 
-        languageStyle='LTR',
-        depth=-3.0);
-    control = visual.Slider(win=win, name='control',
-        startValue=None, size=(1.0, 0.05), pos=(0, -0.2), units=win.units,
-        labels=['совсем не зависит', 'полностью зависит'], ticks=(0, 100), granularity=1.0,
-        style='slider', styleTweaks=[], opacity=None,
-        labelColor='white', markerColor='Red', lineColor='White', colorSpace='rgb',
-        font='Arial', labelHeight=0.025,
-        flip=False, ori=0.0, depth=-4, readOnly=False)
-    rating_done = visual.ButtonStim(win, 
-        text='Готово', font='Arial',
-        pos=(0, -0.4),
-        letterHeight=0.04,
-        size=(0.3, 0.1), 
-        ori=0.0
-        ,borderWidth=0.0,
-        fillColor='darkgrey', borderColor=None,
-        color='white', colorSpace='rgb',
-        opacity=None,
-        bold=True, italic=False,
-        padding=None,
-        anchor='center',
-        name='rating_done',
-        depth=-5
-    )
-    rating_done.buttonClock = core.Clock()
-    # Run 'Begin Experiment' code from code_rating
-    TXT_RATING_HINT = 'Отметьте ответ на обеих шкалах (щёлкните по шкале), затем нажмите «Готово».'
-    
-    
     # --- Initialize components for Routine "tob_instr_after" ---
     tob_instr_text_after = visual.TextBox2(
          win, text='Сейчас Вам будет предложен опросник из 26 утверждений.\nОцените, насколько Вы согласны с каждым из них, по шкале от 1 до 7:\n\n1 — абсолютно не согласен\n2 — не согласен\n3 — скорее не согласен\n4 — не знаю, не уверен\n5 — скорее согласен\n6 — согласен\n7 — абсолютно согласен\n\nКак отвечать: нажмите клавишу с нужной цифрой от 1 до 7 (или выберите значение стрелками влево и вправо), затем нажмите пробел, чтобы перейти к следующему утверждению. Правильных и неправильных ответов нет.\n\nНажмите пробел, чтобы начать.', placeholder='Type here...', font='Arial',
@@ -911,27 +927,48 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     tob_instr_key_after = keyboard.Keyboard(deviceName='tob_instr_key_after')
     
     # --- Initialize components for Routine "tob_item_after" ---
+    tob_prog_track_after = visual.Rect(
+        win=win, name='tob_prog_track_after',
+        width=(0.5, 0.014)[0], height=(0.5, 0.014)[1],
+        ori=0.0, pos=(-0.03999999999999998, 0.42), draggable=False, anchor='center',
+        lineWidth=0.0,
+        colorSpace='rgb', lineColor='#3a3a3a', fillColor='#3a3a3a',
+        opacity=None, depth=-1.0, interpolate=True)
+    tob_prog_fill_after = visual.Rect(
+        win=win, name='tob_prog_fill_after',
+        width=[1.0, 1.0][0], height=[1.0, 1.0][1],
+        ori=0.0, pos=[0,0], draggable=False, anchor='center',
+        lineWidth=0.0,
+        colorSpace='rgb', lineColor='lightgrey', fillColor='lightgrey',
+        opacity=None, depth=-2.0, interpolate=True)
+    tob_prog_text_after = visual.TextStim(win=win, name='tob_prog_text_after',
+        text='',
+        font='Arial',
+        pos=(0.27, 0.42), draggable=False, height=0.026, wrapWidth=1.4, ori=0.0, 
+        color='lightgrey', colorSpace='rgb', opacity=None, 
+        languageStyle='LTR',
+        depth=-3.0);
     tob_text_after = visual.TextStim(win=win, name='tob_text_after',
         text='',
         font='Arial',
         pos=(0, 0.2), draggable=False, height=0.04, wrapWidth=1.3, ori=0.0, 
         color='white', colorSpace='rgb', opacity=None, 
         languageStyle='LTR',
-        depth=0.0);
+        depth=-4.0);
     tob_slider_after = visual.Slider(win=win, name='tob_slider_after',
         startValue=None, size=(1.3, 0.06), pos=(0, -0.12), units=win.units,
         labels=['1\nабсолютно\nне согласен', '2\nне согласен', '3\nскорее\nне согласен', '4\nне знаю,\nне уверен', '5\nскорее\nсогласен', '6\nсогласен', '7\nабсолютно\nсогласен'], ticks=(1, 2, 3, 4, 5, 6, 7), granularity=1.0,
         style='rating', styleTweaks=[], opacity=None,
         labelColor='white', markerColor='Red', lineColor='White', colorSpace='rgb',
         font='Arial', labelHeight=0.025,
-        flip=False, ori=0.0, depth=-1, readOnly=False)
+        flip=False, ori=0.0, depth=-5, readOnly=False)
     tob_hint_after = visual.TextStim(win=win, name='tob_hint_after',
         text='Стрелки влево и вправо или клавиши 1–7: выбрать ответ.  Пробел: подтвердить',
         font='Arial',
         pos=(0, -0.4), draggable=False, height=0.026, wrapWidth=1.4, ori=0.0, 
         color='lightgrey', colorSpace='rgb', opacity=None, 
         languageStyle='LTR',
-        depth=-2.0);
+        depth=-6.0);
     tob_key_after = keyboard.Keyboard(deviceName='tob_key_after')
     
     # --- Initialize components for Routine "neu_instr_after" ---
@@ -954,27 +991,48 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     neu_instr_key_after = keyboard.Keyboard(deviceName='neu_instr_key_after')
     
     # --- Initialize components for Routine "neu_item_after" ---
+    neu_prog_track_after = visual.Rect(
+        win=win, name='neu_prog_track_after',
+        width=(0.5, 0.014)[0], height=(0.5, 0.014)[1],
+        ori=0.0, pos=(-0.03999999999999998, 0.42), draggable=False, anchor='center',
+        lineWidth=0.0,
+        colorSpace='rgb', lineColor='#3a3a3a', fillColor='#3a3a3a',
+        opacity=None, depth=-1.0, interpolate=True)
+    neu_prog_fill_after = visual.Rect(
+        win=win, name='neu_prog_fill_after',
+        width=[1.0, 1.0][0], height=[1.0, 1.0][1],
+        ori=0.0, pos=[0,0], draggable=False, anchor='center',
+        lineWidth=0.0,
+        colorSpace='rgb', lineColor='lightgrey', fillColor='lightgrey',
+        opacity=None, depth=-2.0, interpolate=True)
+    neu_prog_text_after = visual.TextStim(win=win, name='neu_prog_text_after',
+        text='',
+        font='Arial',
+        pos=(0.27, 0.42), draggable=False, height=0.026, wrapWidth=1.4, ori=0.0, 
+        color='lightgrey', colorSpace='rgb', opacity=None, 
+        languageStyle='LTR',
+        depth=-3.0);
     neu_text_after = visual.TextStim(win=win, name='neu_text_after',
         text='',
         font='Arial',
         pos=(0, 0.2), draggable=False, height=0.04, wrapWidth=1.3, ori=0.0, 
         color='white', colorSpace='rgb', opacity=None, 
         languageStyle='LTR',
-        depth=0.0);
+        depth=-4.0);
     neu_slider_after = visual.Slider(win=win, name='neu_slider_after',
         startValue=None, size=(1.3, 0.06), pos=(0, -0.12), units=win.units,
         labels=['1\nабсолютно\nне согласен', '2\nне согласен', '3\nскорее\nне согласен', '4\nне знаю,\nне уверен', '5\nскорее\nсогласен', '6\nсогласен', '7\nабсолютно\nсогласен'], ticks=(1, 2, 3, 4, 5, 6, 7), granularity=1.0,
         style='rating', styleTweaks=[], opacity=None,
         labelColor='white', markerColor='Red', lineColor='White', colorSpace='rgb',
         font='Arial', labelHeight=0.025,
-        flip=False, ori=0.0, depth=-1, readOnly=False)
+        flip=False, ori=0.0, depth=-5, readOnly=False)
     neu_hint_after = visual.TextStim(win=win, name='neu_hint_after',
         text='Стрелки влево и вправо или клавиши 1–7: выбрать ответ.  Пробел: подтвердить',
         font='Arial',
         pos=(0, -0.4), draggable=False, height=0.026, wrapWidth=1.4, ori=0.0, 
         color='lightgrey', colorSpace='rgb', opacity=None, 
         languageStyle='LTR',
-        depth=-2.0);
+        depth=-6.0);
     neu_key_after = keyboard.Keyboard(deviceName='neu_key_after')
     
     # --- Initialize components for Routine "suspicion" ---
@@ -1063,12 +1121,22 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     
     # --- Initialize components for Routine "thanks" ---
     thanks_text = visual.TextStim(win=win, name='thanks_text',
-        text='Спасибо за участие!\n\nКнопка «Магия» не влияет на события: она использовалась, чтобы изучить, как люди принимают решения в ситуации неопределённости. Если вам предлагалось напечатать алфавит, это задание измеряло готовность прилагать усилия.\n\nНажмите пробел, чтобы завершить.',
+        text='Спасибо за участие!\n\nКнопка «Магия» не влияет на события: она использовалась, чтобы изучить, как люди принимают решения в ситуации неопределённости. Если вам предлагалось напечатать алфавит, это задание измеряло готовность прилагать усилия.',
         font='Arial',
-        pos=(0, 0), draggable=False, height=0.031, wrapWidth=1.4, ori=0.0, 
+        pos=(0, 0.2), draggable=False, height=0.031, wrapWidth=1.4, ori=0.0, 
         color='white', colorSpace='rgb', opacity=None, 
         languageStyle='LTR',
         depth=-1.0);
+    thanks_note = visual.TextStim(win=win, name='thanks_note',
+        text=None,
+        font='Arial',
+        pos=(0, -0.03), draggable=False, height=0.031, wrapWidth=1.4, ori=0.0, 
+        color='white', colorSpace='rgb', opacity=None, 
+        languageStyle='LTR',
+        depth=-2.0);
+    # Run 'Begin Experiment' code from code_datapipe
+    TXT_DONE_NOTE = 'Пожалуйста, не рассказывайте о содержании исследования тем, кто ещё может его пройти.\n\nНажмите пробел, чтобы завершить.'
+    
     
     # create some handy timers
     
@@ -1107,6 +1175,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     welcome.status = NOT_STARTED
     continueRoutine = True
     # update component parameters for each repeat
+    welcome_text.reset()
     # create starting attributes for welcome_key
     welcome_key.keys = []
     welcome_key.rt = []
@@ -1240,6 +1309,151 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     
     thisExp.nextEntry()
     # the Routine "welcome" was not non-slip safe, so reset the non-slip timer
+    routineTimer.reset()
+    
+    # --- Prepare to start Routine "consent" ---
+    # create an object to store info about Routine consent
+    consent = data.Routine(
+        name='consent',
+        components=[consent_text, consent_key],
+    )
+    consent.status = NOT_STARTED
+    continueRoutine = True
+    # update component parameters for each repeat
+    consent_text.reset()
+    # create starting attributes for consent_key
+    consent_key.keys = []
+    consent_key.rt = []
+    _consent_key_allKeys = []
+    # store start times for consent
+    consent.tStartRefresh = win.getFutureFlipTime(clock=globalClock)
+    consent.tStart = globalClock.getTime(format='float')
+    consent.status = STARTED
+    thisExp.addData('consent.started', consent.tStart)
+    consent.maxDuration = None
+    # keep track of which components have finished
+    consentComponents = consent.components
+    for thisComponent in consent.components:
+        thisComponent.tStart = None
+        thisComponent.tStop = None
+        thisComponent.tStartRefresh = None
+        thisComponent.tStopRefresh = None
+        if hasattr(thisComponent, 'status'):
+            thisComponent.status = NOT_STARTED
+    # reset timers
+    t = 0
+    _timeToFirstFrame = win.getFutureFlipTime(clock="now")
+    frameN = -1
+    
+    # --- Run Routine "consent" ---
+    consent.forceEnded = routineForceEnded = not continueRoutine
+    while continueRoutine:
+        # get current time
+        t = routineTimer.getTime()
+        tThisFlip = win.getFutureFlipTime(clock=routineTimer)
+        tThisFlipGlobal = win.getFutureFlipTime(clock=None)
+        frameN = frameN + 1  # number of completed frames (so 0 is the first frame)
+        # update/draw components on each frame
+        
+        # *consent_text* updates
+        
+        # if consent_text is starting this frame...
+        if consent_text.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+            # keep track of start time/frame for later
+            consent_text.frameNStart = frameN  # exact frame index
+            consent_text.tStart = t  # local t and not account for scr refresh
+            consent_text.tStartRefresh = tThisFlipGlobal  # on global time
+            win.timeOnFlip(consent_text, 'tStartRefresh')  # time at next scr refresh
+            # add timestamp to datafile
+            thisExp.timestampOnFlip(win, 'consent_text.started')
+            # update status
+            consent_text.status = STARTED
+            consent_text.setAutoDraw(True)
+        
+        # if consent_text is active this frame...
+        if consent_text.status == STARTED:
+            # update params
+            pass
+        
+        # *consent_key* updates
+        waitOnFlip = False
+        
+        # if consent_key is starting this frame...
+        if consent_key.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+            # keep track of start time/frame for later
+            consent_key.frameNStart = frameN  # exact frame index
+            consent_key.tStart = t  # local t and not account for scr refresh
+            consent_key.tStartRefresh = tThisFlipGlobal  # on global time
+            win.timeOnFlip(consent_key, 'tStartRefresh')  # time at next scr refresh
+            # add timestamp to datafile
+            thisExp.timestampOnFlip(win, 'consent_key.started')
+            # update status
+            consent_key.status = STARTED
+            # keyboard checking is just starting
+            waitOnFlip = True
+            win.callOnFlip(consent_key.clock.reset)  # t=0 on next screen flip
+            win.callOnFlip(consent_key.clearEvents, eventType='keyboard')  # clear events on next screen flip
+        if consent_key.status == STARTED and not waitOnFlip:
+            theseKeys = consent_key.getKeys(keyList=['space'], ignoreKeys=["escape"], waitRelease=False)
+            _consent_key_allKeys.extend(theseKeys)
+            if len(_consent_key_allKeys):
+                consent_key.keys = _consent_key_allKeys[-1].name  # just the last key pressed
+                consent_key.rt = _consent_key_allKeys[-1].rt
+                consent_key.duration = _consent_key_allKeys[-1].duration
+                # a response ends the routine
+                continueRoutine = False
+        
+        # check for quit (typically the Esc key)
+        if defaultKeyboard.getKeys(keyList=["escape"]):
+            thisExp.status = FINISHED
+        if thisExp.status == FINISHED or endExpNow:
+            endExperiment(thisExp, win=win)
+            return
+        # pause experiment here if requested
+        if thisExp.status == PAUSED:
+            pauseExperiment(
+                thisExp=thisExp, 
+                win=win, 
+                timers=[routineTimer, globalClock], 
+                currentRoutine=consent,
+            )
+            # skip the frame we paused on
+            continue
+        
+        # check if all components have finished
+        if not continueRoutine:  # a component has requested a forced-end of Routine
+            consent.forceEnded = routineForceEnded = True
+            break
+        continueRoutine = False  # will revert to True if at least one component still running
+        for thisComponent in consent.components:
+            if hasattr(thisComponent, "status") and thisComponent.status != FINISHED:
+                continueRoutine = True
+                break  # at least one component has not yet finished
+        
+        # refresh the screen
+        if continueRoutine:  # don't flip if this routine is over or we'll get a blank screen
+            win.flip()
+    
+    # --- Ending Routine "consent" ---
+    for thisComponent in consent.components:
+        if hasattr(thisComponent, "setAutoDraw"):
+            thisComponent.setAutoDraw(False)
+    # store stop times for consent
+    consent.tStop = globalClock.getTime(format='float')
+    consent.tStopRefresh = tThisFlipGlobal
+    thisExp.addData('consent.stopped', consent.tStop)
+    # check responses
+    if consent_key.keys in ['', [], None]:  # No response was made
+        consent_key.keys = None
+    thisExp.addData('consent_key.keys',consent_key.keys)
+    if consent_key.keys != None:  # we had a response
+        thisExp.addData('consent_key.rt', consent_key.rt)
+        thisExp.addData('consent_key.duration', consent_key.duration)
+    # Run 'End Routine' code from code_consent
+    thisExp.addData('consent_time', t)
+    
+    thisExp.nextEntry()
+    # the Routine "consent" was not non-slip safe, so reset the non-slip timer
     routineTimer.reset()
     
     # set up handler to look after randomisation of conditions etc
@@ -1621,6 +1835,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     thisExp.addData('cost', cost)
     thisExp.addData('debug', nDebug)
     thisExp.addData('group_source', 'debug' if nDebug else group_source)
+    thisExp.addData('cond_index', -1)
     
     # store start times for setup
     setup.tStartRefresh = win.getFutureFlipTime(clock=globalClock)
@@ -1947,11 +2162,21 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
             # create an object to store info about Routine tob_item_before
             tob_item_before = data.Routine(
                 name='tob_item_before',
-                components=[tob_text_before, tob_slider_before, tob_hint_before, tob_key_before],
+                components=[tob_prog_track_before, tob_prog_fill_before, tob_prog_text_before, tob_text_before, tob_slider_before, tob_hint_before, tob_key_before],
             )
             tob_item_before.status = NOT_STARTED
             continueRoutine = True
             # update component parameters for each repeat
+            # Run 'Begin Routine' code from code_prog_tob_before
+            prog_i = tob_items_before.thisN + 1
+            prog_txt = str(prog_i) + '/26'
+            prog_w = 0.5 * prog_i / 26.0
+            prog_pos = (-0.29 + prog_w / 2.0, 0.42)
+            prog_size = (prog_w, 0.014)
+            
+            tob_prog_fill_before.setPos(prog_pos)
+            tob_prog_fill_before.setSize(prog_size)
+            tob_prog_text_before.setText(prog_txt)
             tob_text_before.setText(text)
             tob_slider_before.reset()
             # create starting attributes for tob_key_before
@@ -1994,6 +2219,66 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                 tThisFlipGlobal = win.getFutureFlipTime(clock=None)
                 frameN = frameN + 1  # number of completed frames (so 0 is the first frame)
                 # update/draw components on each frame
+                
+                # *tob_prog_track_before* updates
+                
+                # if tob_prog_track_before is starting this frame...
+                if tob_prog_track_before.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                    # keep track of start time/frame for later
+                    tob_prog_track_before.frameNStart = frameN  # exact frame index
+                    tob_prog_track_before.tStart = t  # local t and not account for scr refresh
+                    tob_prog_track_before.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(tob_prog_track_before, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'tob_prog_track_before.started')
+                    # update status
+                    tob_prog_track_before.status = STARTED
+                    tob_prog_track_before.setAutoDraw(True)
+                
+                # if tob_prog_track_before is active this frame...
+                if tob_prog_track_before.status == STARTED:
+                    # update params
+                    pass
+                
+                # *tob_prog_fill_before* updates
+                
+                # if tob_prog_fill_before is starting this frame...
+                if tob_prog_fill_before.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                    # keep track of start time/frame for later
+                    tob_prog_fill_before.frameNStart = frameN  # exact frame index
+                    tob_prog_fill_before.tStart = t  # local t and not account for scr refresh
+                    tob_prog_fill_before.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(tob_prog_fill_before, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'tob_prog_fill_before.started')
+                    # update status
+                    tob_prog_fill_before.status = STARTED
+                    tob_prog_fill_before.setAutoDraw(True)
+                
+                # if tob_prog_fill_before is active this frame...
+                if tob_prog_fill_before.status == STARTED:
+                    # update params
+                    pass
+                
+                # *tob_prog_text_before* updates
+                
+                # if tob_prog_text_before is starting this frame...
+                if tob_prog_text_before.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                    # keep track of start time/frame for later
+                    tob_prog_text_before.frameNStart = frameN  # exact frame index
+                    tob_prog_text_before.tStart = t  # local t and not account for scr refresh
+                    tob_prog_text_before.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(tob_prog_text_before, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'tob_prog_text_before.started')
+                    # update status
+                    tob_prog_text_before.status = STARTED
+                    tob_prog_text_before.setAutoDraw(True)
+                
+                # if tob_prog_text_before is active this frame...
+                if tob_prog_text_before.status == STARTED:
+                    # update params
+                    pass
                 
                 # *tob_text_before* updates
                 
@@ -2401,11 +2686,21 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
             # create an object to store info about Routine neu_item_before
             neu_item_before = data.Routine(
                 name='neu_item_before',
-                components=[neu_text_before, neu_slider_before, neu_hint_before, neu_key_before],
+                components=[neu_prog_track_before, neu_prog_fill_before, neu_prog_text_before, neu_text_before, neu_slider_before, neu_hint_before, neu_key_before],
             )
             neu_item_before.status = NOT_STARTED
             continueRoutine = True
             # update component parameters for each repeat
+            # Run 'Begin Routine' code from code_prog_neu_before
+            prog_i = neu_items_before.thisN + 1
+            prog_txt = str(prog_i) + '/26'
+            prog_w = 0.5 * prog_i / 26.0
+            prog_pos = (-0.29 + prog_w / 2.0, 0.42)
+            prog_size = (prog_w, 0.014)
+            
+            neu_prog_fill_before.setPos(prog_pos)
+            neu_prog_fill_before.setSize(prog_size)
+            neu_prog_text_before.setText(prog_txt)
             neu_text_before.setText(text)
             neu_slider_before.reset()
             # create starting attributes for neu_key_before
@@ -2448,6 +2743,66 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                 tThisFlipGlobal = win.getFutureFlipTime(clock=None)
                 frameN = frameN + 1  # number of completed frames (so 0 is the first frame)
                 # update/draw components on each frame
+                
+                # *neu_prog_track_before* updates
+                
+                # if neu_prog_track_before is starting this frame...
+                if neu_prog_track_before.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                    # keep track of start time/frame for later
+                    neu_prog_track_before.frameNStart = frameN  # exact frame index
+                    neu_prog_track_before.tStart = t  # local t and not account for scr refresh
+                    neu_prog_track_before.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(neu_prog_track_before, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'neu_prog_track_before.started')
+                    # update status
+                    neu_prog_track_before.status = STARTED
+                    neu_prog_track_before.setAutoDraw(True)
+                
+                # if neu_prog_track_before is active this frame...
+                if neu_prog_track_before.status == STARTED:
+                    # update params
+                    pass
+                
+                # *neu_prog_fill_before* updates
+                
+                # if neu_prog_fill_before is starting this frame...
+                if neu_prog_fill_before.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                    # keep track of start time/frame for later
+                    neu_prog_fill_before.frameNStart = frameN  # exact frame index
+                    neu_prog_fill_before.tStart = t  # local t and not account for scr refresh
+                    neu_prog_fill_before.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(neu_prog_fill_before, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'neu_prog_fill_before.started')
+                    # update status
+                    neu_prog_fill_before.status = STARTED
+                    neu_prog_fill_before.setAutoDraw(True)
+                
+                # if neu_prog_fill_before is active this frame...
+                if neu_prog_fill_before.status == STARTED:
+                    # update params
+                    pass
+                
+                # *neu_prog_text_before* updates
+                
+                # if neu_prog_text_before is starting this frame...
+                if neu_prog_text_before.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                    # keep track of start time/frame for later
+                    neu_prog_text_before.frameNStart = frameN  # exact frame index
+                    neu_prog_text_before.tStart = t  # local t and not account for scr refresh
+                    neu_prog_text_before.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(neu_prog_text_before, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'neu_prog_text_before.started')
+                    # update status
+                    neu_prog_text_before.status = STARTED
+                    neu_prog_text_before.setAutoDraw(True)
+                
+                # if neu_prog_text_before is active this frame...
+                if neu_prog_text_before.status == STARTED:
+                    # update params
+                    pass
                 
                 # *neu_text_before* updates
                 
@@ -3411,257 +3766,6 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     effort_loop.status = FINISHED
     
     
-    # --- Prepare to start Routine "rating" ---
-    # create an object to store info about Routine rating
-    rating = data.Routine(
-        name='rating',
-        components=[rating_text, lbl_imp, importance, lbl_ctrl, control, rating_done],
-    )
-    rating.status = NOT_STARTED
-    continueRoutine = True
-    # update component parameters for each repeat
-    importance.reset()
-    control.reset()
-    # reset rating_done to account for continued clicks & clear times on/off
-    rating_done.reset()
-    # Run 'Begin Routine' code from code_rating
-    rating_clicks = 0
-    rating_tries = 0
-    
-    # store start times for rating
-    rating.tStartRefresh = win.getFutureFlipTime(clock=globalClock)
-    rating.tStart = globalClock.getTime(format='float')
-    rating.status = STARTED
-    thisExp.addData('rating.started', rating.tStart)
-    rating.maxDuration = None
-    # keep track of which components have finished
-    ratingComponents = rating.components
-    for thisComponent in rating.components:
-        thisComponent.tStart = None
-        thisComponent.tStop = None
-        thisComponent.tStartRefresh = None
-        thisComponent.tStopRefresh = None
-        if hasattr(thisComponent, 'status'):
-            thisComponent.status = NOT_STARTED
-    # reset timers
-    t = 0
-    _timeToFirstFrame = win.getFutureFlipTime(clock="now")
-    frameN = -1
-    
-    # --- Run Routine "rating" ---
-    rating.forceEnded = routineForceEnded = not continueRoutine
-    while continueRoutine:
-        # get current time
-        t = routineTimer.getTime()
-        tThisFlip = win.getFutureFlipTime(clock=routineTimer)
-        tThisFlipGlobal = win.getFutureFlipTime(clock=None)
-        frameN = frameN + 1  # number of completed frames (so 0 is the first frame)
-        # update/draw components on each frame
-        
-        # *rating_text* updates
-        
-        # if rating_text is starting this frame...
-        if rating_text.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
-            # keep track of start time/frame for later
-            rating_text.frameNStart = frameN  # exact frame index
-            rating_text.tStart = t  # local t and not account for scr refresh
-            rating_text.tStartRefresh = tThisFlipGlobal  # on global time
-            win.timeOnFlip(rating_text, 'tStartRefresh')  # time at next scr refresh
-            # add timestamp to datafile
-            thisExp.timestampOnFlip(win, 'rating_text.started')
-            # update status
-            rating_text.status = STARTED
-            rating_text.setAutoDraw(True)
-        
-        # if rating_text is active this frame...
-        if rating_text.status == STARTED:
-            # update params
-            pass
-        
-        # *lbl_imp* updates
-        
-        # if lbl_imp is starting this frame...
-        if lbl_imp.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
-            # keep track of start time/frame for later
-            lbl_imp.frameNStart = frameN  # exact frame index
-            lbl_imp.tStart = t  # local t and not account for scr refresh
-            lbl_imp.tStartRefresh = tThisFlipGlobal  # on global time
-            win.timeOnFlip(lbl_imp, 'tStartRefresh')  # time at next scr refresh
-            # add timestamp to datafile
-            thisExp.timestampOnFlip(win, 'lbl_imp.started')
-            # update status
-            lbl_imp.status = STARTED
-            lbl_imp.setAutoDraw(True)
-        
-        # if lbl_imp is active this frame...
-        if lbl_imp.status == STARTED:
-            # update params
-            pass
-        
-        # *importance* updates
-        
-        # if importance is starting this frame...
-        if importance.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
-            # keep track of start time/frame for later
-            importance.frameNStart = frameN  # exact frame index
-            importance.tStart = t  # local t and not account for scr refresh
-            importance.tStartRefresh = tThisFlipGlobal  # on global time
-            win.timeOnFlip(importance, 'tStartRefresh')  # time at next scr refresh
-            # add timestamp to datafile
-            thisExp.timestampOnFlip(win, 'importance.started')
-            # update status
-            importance.status = STARTED
-            importance.setAutoDraw(True)
-        
-        # if importance is active this frame...
-        if importance.status == STARTED:
-            # update params
-            pass
-        
-        # *lbl_ctrl* updates
-        
-        # if lbl_ctrl is starting this frame...
-        if lbl_ctrl.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
-            # keep track of start time/frame for later
-            lbl_ctrl.frameNStart = frameN  # exact frame index
-            lbl_ctrl.tStart = t  # local t and not account for scr refresh
-            lbl_ctrl.tStartRefresh = tThisFlipGlobal  # on global time
-            win.timeOnFlip(lbl_ctrl, 'tStartRefresh')  # time at next scr refresh
-            # add timestamp to datafile
-            thisExp.timestampOnFlip(win, 'lbl_ctrl.started')
-            # update status
-            lbl_ctrl.status = STARTED
-            lbl_ctrl.setAutoDraw(True)
-        
-        # if lbl_ctrl is active this frame...
-        if lbl_ctrl.status == STARTED:
-            # update params
-            pass
-        
-        # *control* updates
-        
-        # if control is starting this frame...
-        if control.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
-            # keep track of start time/frame for later
-            control.frameNStart = frameN  # exact frame index
-            control.tStart = t  # local t and not account for scr refresh
-            control.tStartRefresh = tThisFlipGlobal  # on global time
-            win.timeOnFlip(control, 'tStartRefresh')  # time at next scr refresh
-            # add timestamp to datafile
-            thisExp.timestampOnFlip(win, 'control.started')
-            # update status
-            control.status = STARTED
-            control.setAutoDraw(True)
-        
-        # if control is active this frame...
-        if control.status == STARTED:
-            # update params
-            pass
-        # *rating_done* updates
-        
-        # if rating_done is starting this frame...
-        if rating_done.status == NOT_STARTED and tThisFlip >= 0-frameTolerance:
-            # keep track of start time/frame for later
-            rating_done.frameNStart = frameN  # exact frame index
-            rating_done.tStart = t  # local t and not account for scr refresh
-            rating_done.tStartRefresh = tThisFlipGlobal  # on global time
-            win.timeOnFlip(rating_done, 'tStartRefresh')  # time at next scr refresh
-            # add timestamp to datafile
-            thisExp.timestampOnFlip(win, 'rating_done.started')
-            # update status
-            rating_done.status = STARTED
-            win.callOnFlip(rating_done.buttonClock.reset)
-            rating_done.setAutoDraw(True)
-        
-        # if rating_done is active this frame...
-        if rating_done.status == STARTED:
-            # update params
-            pass
-            # check whether rating_done has been pressed
-            if rating_done.isClicked:
-                if not rating_done.wasClicked:
-                    # if this is a new click, store time of first click and clicked until
-                    rating_done.timesOn.append(rating_done.buttonClock.getTime())
-                    rating_done.timesOff.append(rating_done.buttonClock.getTime())
-                elif len(rating_done.timesOff):
-                    # if click is continuing from last frame, update time of clicked until
-                    rating_done.timesOff[-1] = rating_done.buttonClock.getTime()
-                if not rating_done.wasClicked:
-                    # run callback code when rating_done is clicked
-                    pass
-        # take note of whether rating_done was clicked, so that next frame we know if clicks are new
-        rating_done.wasClicked = rating_done.isClicked and rating_done.status == STARTED
-        # Run 'Each Frame' code from code_rating
-        if rating_done.numClicks > rating_clicks:
-            rating_clicks = rating_done.numClicks
-            rating_tries += 1
-            if importance.getRating() is not None and control.getRating() is not None:
-                continueRoutine = False
-            else:
-                rating_text.text = TXT_RATING_HINT
-                rating_text.color = 'gold'
-        
-        
-        # check for quit (typically the Esc key)
-        if defaultKeyboard.getKeys(keyList=["escape"]):
-            thisExp.status = FINISHED
-        if thisExp.status == FINISHED or endExpNow:
-            endExperiment(thisExp, win=win)
-            return
-        # pause experiment here if requested
-        if thisExp.status == PAUSED:
-            pauseExperiment(
-                thisExp=thisExp, 
-                win=win, 
-                timers=[routineTimer, globalClock], 
-                currentRoutine=rating,
-            )
-            # skip the frame we paused on
-            continue
-        
-        # check if all components have finished
-        if not continueRoutine:  # a component has requested a forced-end of Routine
-            rating.forceEnded = routineForceEnded = True
-            break
-        continueRoutine = False  # will revert to True if at least one component still running
-        for thisComponent in rating.components:
-            if hasattr(thisComponent, "status") and thisComponent.status != FINISHED:
-                continueRoutine = True
-                break  # at least one component has not yet finished
-        
-        # refresh the screen
-        if continueRoutine:  # don't flip if this routine is over or we'll get a blank screen
-            win.flip()
-    
-    # --- Ending Routine "rating" ---
-    for thisComponent in rating.components:
-        if hasattr(thisComponent, "setAutoDraw"):
-            thisComponent.setAutoDraw(False)
-    # store stop times for rating
-    rating.tStop = globalClock.getTime(format='float')
-    rating.tStopRefresh = tThisFlipGlobal
-    thisExp.addData('rating.stopped', rating.tStop)
-    thisExp.addData('importance.response', importance.getRating())
-    thisExp.addData('importance.rt', importance.getRT())
-    thisExp.addData('control.response', control.getRating())
-    thisExp.addData('control.rt', control.getRT())
-    thisExp.addData('rating_done.numClicks', rating_done.numClicks)
-    if rating_done.numClicks:
-       thisExp.addData('rating_done.timesOn', rating_done.timesOn)
-       thisExp.addData('rating_done.timesOff', rating_done.timesOff)
-    else:
-       thisExp.addData('rating_done.timesOn', "")
-       thisExp.addData('rating_done.timesOff', "")
-    # Run 'End Routine' code from code_rating
-    thisExp.addData('rating_time', t)
-    thisExp.addData('rating_tries', rating_tries)
-    thisExp.addData('importance_rating', importance.getRating())
-    thisExp.addData('control_rating', control.getRating())
-    
-    thisExp.nextEntry()
-    # the Routine "rating" was not non-slip safe, so reset the non-slip timer
-    routineTimer.reset()
-    
     # set up handler to look after randomisation of conditions etc
     tob_block_after = data.TrialHandler2(
         name='tob_block_after',
@@ -3875,11 +3979,21 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
             # create an object to store info about Routine tob_item_after
             tob_item_after = data.Routine(
                 name='tob_item_after',
-                components=[tob_text_after, tob_slider_after, tob_hint_after, tob_key_after],
+                components=[tob_prog_track_after, tob_prog_fill_after, tob_prog_text_after, tob_text_after, tob_slider_after, tob_hint_after, tob_key_after],
             )
             tob_item_after.status = NOT_STARTED
             continueRoutine = True
             # update component parameters for each repeat
+            # Run 'Begin Routine' code from code_prog_tob_after
+            prog_i = tob_items_after.thisN + 1
+            prog_txt = str(prog_i) + '/26'
+            prog_w = 0.5 * prog_i / 26.0
+            prog_pos = (-0.29 + prog_w / 2.0, 0.42)
+            prog_size = (prog_w, 0.014)
+            
+            tob_prog_fill_after.setPos(prog_pos)
+            tob_prog_fill_after.setSize(prog_size)
+            tob_prog_text_after.setText(prog_txt)
             tob_text_after.setText(text)
             tob_slider_after.reset()
             # create starting attributes for tob_key_after
@@ -3922,6 +4036,66 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                 tThisFlipGlobal = win.getFutureFlipTime(clock=None)
                 frameN = frameN + 1  # number of completed frames (so 0 is the first frame)
                 # update/draw components on each frame
+                
+                # *tob_prog_track_after* updates
+                
+                # if tob_prog_track_after is starting this frame...
+                if tob_prog_track_after.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                    # keep track of start time/frame for later
+                    tob_prog_track_after.frameNStart = frameN  # exact frame index
+                    tob_prog_track_after.tStart = t  # local t and not account for scr refresh
+                    tob_prog_track_after.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(tob_prog_track_after, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'tob_prog_track_after.started')
+                    # update status
+                    tob_prog_track_after.status = STARTED
+                    tob_prog_track_after.setAutoDraw(True)
+                
+                # if tob_prog_track_after is active this frame...
+                if tob_prog_track_after.status == STARTED:
+                    # update params
+                    pass
+                
+                # *tob_prog_fill_after* updates
+                
+                # if tob_prog_fill_after is starting this frame...
+                if tob_prog_fill_after.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                    # keep track of start time/frame for later
+                    tob_prog_fill_after.frameNStart = frameN  # exact frame index
+                    tob_prog_fill_after.tStart = t  # local t and not account for scr refresh
+                    tob_prog_fill_after.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(tob_prog_fill_after, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'tob_prog_fill_after.started')
+                    # update status
+                    tob_prog_fill_after.status = STARTED
+                    tob_prog_fill_after.setAutoDraw(True)
+                
+                # if tob_prog_fill_after is active this frame...
+                if tob_prog_fill_after.status == STARTED:
+                    # update params
+                    pass
+                
+                # *tob_prog_text_after* updates
+                
+                # if tob_prog_text_after is starting this frame...
+                if tob_prog_text_after.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                    # keep track of start time/frame for later
+                    tob_prog_text_after.frameNStart = frameN  # exact frame index
+                    tob_prog_text_after.tStart = t  # local t and not account for scr refresh
+                    tob_prog_text_after.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(tob_prog_text_after, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'tob_prog_text_after.started')
+                    # update status
+                    tob_prog_text_after.status = STARTED
+                    tob_prog_text_after.setAutoDraw(True)
+                
+                # if tob_prog_text_after is active this frame...
+                if tob_prog_text_after.status == STARTED:
+                    # update params
+                    pass
                 
                 # *tob_text_after* updates
                 
@@ -4329,11 +4503,21 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
             # create an object to store info about Routine neu_item_after
             neu_item_after = data.Routine(
                 name='neu_item_after',
-                components=[neu_text_after, neu_slider_after, neu_hint_after, neu_key_after],
+                components=[neu_prog_track_after, neu_prog_fill_after, neu_prog_text_after, neu_text_after, neu_slider_after, neu_hint_after, neu_key_after],
             )
             neu_item_after.status = NOT_STARTED
             continueRoutine = True
             # update component parameters for each repeat
+            # Run 'Begin Routine' code from code_prog_neu_after
+            prog_i = neu_items_after.thisN + 1
+            prog_txt = str(prog_i) + '/26'
+            prog_w = 0.5 * prog_i / 26.0
+            prog_pos = (-0.29 + prog_w / 2.0, 0.42)
+            prog_size = (prog_w, 0.014)
+            
+            neu_prog_fill_after.setPos(prog_pos)
+            neu_prog_fill_after.setSize(prog_size)
+            neu_prog_text_after.setText(prog_txt)
             neu_text_after.setText(text)
             neu_slider_after.reset()
             # create starting attributes for neu_key_after
@@ -4376,6 +4560,66 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                 tThisFlipGlobal = win.getFutureFlipTime(clock=None)
                 frameN = frameN + 1  # number of completed frames (so 0 is the first frame)
                 # update/draw components on each frame
+                
+                # *neu_prog_track_after* updates
+                
+                # if neu_prog_track_after is starting this frame...
+                if neu_prog_track_after.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                    # keep track of start time/frame for later
+                    neu_prog_track_after.frameNStart = frameN  # exact frame index
+                    neu_prog_track_after.tStart = t  # local t and not account for scr refresh
+                    neu_prog_track_after.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(neu_prog_track_after, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'neu_prog_track_after.started')
+                    # update status
+                    neu_prog_track_after.status = STARTED
+                    neu_prog_track_after.setAutoDraw(True)
+                
+                # if neu_prog_track_after is active this frame...
+                if neu_prog_track_after.status == STARTED:
+                    # update params
+                    pass
+                
+                # *neu_prog_fill_after* updates
+                
+                # if neu_prog_fill_after is starting this frame...
+                if neu_prog_fill_after.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                    # keep track of start time/frame for later
+                    neu_prog_fill_after.frameNStart = frameN  # exact frame index
+                    neu_prog_fill_after.tStart = t  # local t and not account for scr refresh
+                    neu_prog_fill_after.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(neu_prog_fill_after, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'neu_prog_fill_after.started')
+                    # update status
+                    neu_prog_fill_after.status = STARTED
+                    neu_prog_fill_after.setAutoDraw(True)
+                
+                # if neu_prog_fill_after is active this frame...
+                if neu_prog_fill_after.status == STARTED:
+                    # update params
+                    pass
+                
+                # *neu_prog_text_after* updates
+                
+                # if neu_prog_text_after is starting this frame...
+                if neu_prog_text_after.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                    # keep track of start time/frame for later
+                    neu_prog_text_after.frameNStart = frameN  # exact frame index
+                    neu_prog_text_after.tStart = t  # local t and not account for scr refresh
+                    neu_prog_text_after.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(neu_prog_text_after, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'neu_prog_text_after.started')
+                    # update status
+                    neu_prog_text_after.status = STARTED
+                    neu_prog_text_after.setAutoDraw(True)
+                
+                # if neu_prog_text_after is active this frame...
+                if neu_prog_text_after.status == STARTED:
+                    # update params
+                    pass
                 
                 # *neu_text_after* updates
                 
@@ -4922,7 +5166,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     # create an object to store info about Routine thanks
     thanks = data.Routine(
         name='thanks',
-        components=[thanks_text],
+        components=[thanks_text, thanks_note],
     )
     thanks.status = NOT_STARTED
     continueRoutine = True
@@ -4947,6 +5191,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     
     # Run 'Begin Routine' code from code_datapipe
     event.clearEvents()
+    thanks_note.text = TXT_DONE_NOTE
     
     # store start times for thanks
     thanks.tStartRefresh = win.getFutureFlipTime(clock=globalClock)
@@ -4995,6 +5240,26 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
         
         # if thanks_text is active this frame...
         if thanks_text.status == STARTED:
+            # update params
+            pass
+        
+        # *thanks_note* updates
+        
+        # if thanks_note is starting this frame...
+        if thanks_note.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+            # keep track of start time/frame for later
+            thanks_note.frameNStart = frameN  # exact frame index
+            thanks_note.tStart = t  # local t and not account for scr refresh
+            thanks_note.tStartRefresh = tThisFlipGlobal  # on global time
+            win.timeOnFlip(thanks_note, 'tStartRefresh')  # time at next scr refresh
+            # add timestamp to datafile
+            thisExp.timestampOnFlip(win, 'thanks_note.started')
+            # update status
+            thanks_note.status = STARTED
+            thanks_note.setAutoDraw(True)
+        
+        # if thanks_note is active this frame...
+        if thanks_note.status == STARTED:
             # update params
             pass
         # Run 'Each Frame' code from code_datapipe

@@ -8,9 +8,10 @@
 через DataPipe. Онлайн, данные через DataPipe (хранилище Google Drive: DataPipe перестаёт писать в OSF после 16 ноября 2026 года).
 Версия от 22 ноября 2026 года (набор взрослых от 18 лет по открытой ссылке): имя не запрашивается; экран с номером строки
 в списке группы для студентов РАНХиГС сохранён и стоит перед последним экраном; перед запуском проверяются устройство и прежние прохождения в этом браузере; экран условий и экран
-согласия; возраст меньше 18 лет останавливает прохождение; на последнем экране после сохранения ответов показан
-шестизначный код участника (raffle_code), по которому проводится розыгрыш. В самом эксперименте розыгрыш не упоминается
-до последнего экрана.
+согласия; возраст меньше 18 лет останавливает прохождение.
+Версия от 1 декабря 2026 года: розыгрыша нет. Код участника не создаётся и не показывается, ссылка на канал убрана.
+Последний экран и страница после завершения сообщают о сохранении ответов и содержат просьбу не рассказывать
+о содержании исследования.
 Сборка: python build_magic.py под PsychoPy 2025.1.1 (той же версии, что Builder), затем compile_js.py."""
 import os, json, openpyxl
 from psychopy.experiment import Experiment
@@ -36,12 +37,9 @@ with open(os.path.join(OUT, 'рандомизационный_список.csv')
     for _i, _g in enumerate(GROUP_LIST):
         _f.write('%d,%d,%d\n' % (_i, _i // 4 + 1, _g))
 
-# ---------- контакт и канал: вписать до публикации ----------
-# CONTACT: имя пользователя в Telegram, по которому участник может задать вопрос (экран согласия).
-# CHANNEL: ссылка-приглашение в канал исследования с правилами и итогами розыгрыша. Канал закрытый, ссылку нельзя
-#          набрать с экрана, поэтому она стоит только на странице после завершения, где по ней можно щёлкнуть.
+# ---------- контакт: вписать до публикации ----------
+# CONTACT: имя пользователя в Telegram, по которому участник может задать вопрос (экран согласия и страница после завершения).
 CONTACT = os.environ.get('MAGIC_CONTACT', '@politgoo')
-CHANNEL = os.environ.get('MAGIC_CHANNEL', 't.me/+6Szudf6yWD5kMTcy')
 
 # ---------- тексты ----------
 TXT_WELCOME = ("Здравствуйте! Это исследование о том, как люди принимают решения. Его проводит Арина Севрюк, "
@@ -67,7 +65,6 @@ TXT_STOP_MINOR = ("Спасибо за интерес к исследовани�
 TXT_STOP_AGE = ("Возраст нужно указать числом, например 27.\n\nОбновите страницу и введите возраст цифрами. "
  "Чтобы выйти из полноэкранного режима, нажмите Esc.")
 TXT_STOP_REPEAT_A = "На этом компьютере человек того же пола и возраста уже прошёл исследование, а проходят его один раз.\n\n"
-TXT_STOP_REPEAT_CODE = "Код участника этого прохождения: "
 TXT_STOP_REPEAT_B = ("Если раньше исследование проходил другой человек, а сейчас его хотите пройти вы, "
  "откройте, пожалуйста, ссылку в другом браузере.")
 TXT_TOB_INSTR = ("Сейчас Вам будет предложен опросник из 26 утверждений.\n"
@@ -95,32 +92,29 @@ TXT_SUSP = "Как вы думаете, что изучалось в этом и
 TXT_THANKS_BASE = ("Спасибо за участие!\n\nКнопка «Магия» не влияет на события: она использовалась, чтобы изучить, "
  "как люди принимают решения в ситуации неопределённости. Если вам предлагалось напечатать алфавит, это задание измеряло готовность прилагать усилия.\n\n")
 TXT_SAVING = "Сохраняем ответы, это займёт несколько секунд. Пожалуйста, не закрывайте окно."
-TXT_SAVED = "Ответы сохранены. Ваш код участника:"
-TXT_CODE_NOTE = ("Запишите код или сделайте снимок экрана. По этому коду проводится розыгрыш среди участников исследования. "
- "Ссылка на Telegram-канал с правилами и итогами появится на следующей странице.\n\n"
- "Пожалуйста, не рассказывайте о содержании исследования тем, кто ещё может его пройти.\n\n"
+TXT_SAVED = "Ответы сохранены."
+TXT_DONE_NOTE = ("Пожалуйста, не рассказывайте о содержании исследования тем, кто ещё может его пройти.\n\n"
  "Нажмите пробел, чтобы завершить.")
 TXT_SAVE_REFUSED = ("Сервер не принял ответы (ошибка: {err}). Пожалуйста, напишите об этом исследователю в Telegram: %s\n\n"
  "Ответы хранятся в этом браузере. Нажмите клавишу R (в русской раскладке К), чтобы отправить ещё раз, или пробел, "
  "чтобы завершить: при следующем открытии ссылки в этом браузере ответы отправятся снова.") % CONTACT
 TXT_SAVE_FAILED = ("Не удалось сохранить ответы: нет связи с сервером. Проверьте подключение к интернету и нажмите клавишу R "
- "(в русской раскладке К), чтобы отправить ещё раз. Код участника появится после сохранения.\n\n"
+ "(в русской раскладке К), чтобы отправить ещё раз.\n\n"
  "Если связь не восстановится, нажмите пробел и откройте ссылку исследования позже в этом же браузере: "
  "ответы отправятся без повторного прохождения.")
 TXT_SAVE_OFF = ("Ответы не сохранены: эксперимент не подключён к хранилищу данных (не вписан ID DataPipe). "
  "Пожалуйста, сообщите об этом исследователю. Нажмите пробел, чтобы завершить.")
-TXT_THANKS_LOCAL = TXT_THANKS_BASE + "Нажмите пробел, чтобы завершить."
+TXT_THANKS_LOCAL = TXT_THANKS_BASE.rstrip()
 
 # ---------- проверка перед запуском (Before JS Experiment) ----------
 # Выполняется до стартового диалога. Телефон или планшет: сообщение с просьбой открыть ссылку на компьютере.
-# Ответы прошлого прохождения не дошли до сервера: они отправляются ещё раз, после чего показан код.
-# Ссылка с пометкой ?done=1 (на неё эксперимент переходит после завершения): страница с кодом последнего прохождения.
+# Ответы прошлого прохождения не дошли до сервера: они отправляются ещё раз, после чего показана страница завершения.
+# Ссылка с пометкой ?done=1 (на неё эксперимент переходит после завершения): страница с благодарностью.
 # Обычная ссылка всегда открывает стартовое окно: за тем же компьютером исследование может пройти другой человек.
 # Тот же ли это человек, решается после стартового окна по сочетанию пола и возраста.
 # Параметр ?reset=1 в ссылке стирает записи этого браузера (нужен только исследователю при проверке).
 JS_GATE = '''(function () {
   var LS_DONE = 'magic_vkr_done', LS_PEND = 'magic_vkr_pending';
-  var CHANNEL = __CHANNEL__;
   var CONTACT = __CONTACT__;
   var lsGet = function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } };
   var lsSet = function (k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) {} };
@@ -136,16 +130,13 @@ JS_GATE = '''(function () {
     }
     box.innerHTML = '<div style="max-width:660px;">' + html + '</div>';
   };
-  var fmt = function (c) { c = String(c || ''); return c.slice(0, 3) + ' ' + c.slice(3); };
   var base = ''; try { base = window.location.origin + window.location.pathname; } catch (e) {}
-  var link = '<a href="https://' + CHANNEL + '" target="_blank" rel="noopener" style="color:#ffffff;">' + CHANNEL + '</a>';
-  var showCode = function (c) {
-    show('<p>Спасибо за участие в исследовании! Ответы сохранены.</p>'
-      + '<p style="margin-bottom:0;">Ваш код участника</p>'
-      + '<p id="magic_code" style="font-size:52px;letter-spacing:4px;color:#ffd700;margin:4px 0 16px 0;">' + fmt(c) + '</p>'
-      + '<p>Сохраните этот код. По нему проводится розыгрыш среди участников исследования, а правила и итоги публикуются в Telegram-канале ' + link + '</p>'
+  var showDone = function () {
+    show('<p id="magic_done">Спасибо за участие в исследовании! Ответы сохранены.</p>'
+      + '<p>Пожалуйста, не рассказывайте о его содержании тем, кто ещё может его пройти.</p>'
       + '<p>На этом компьютере исследование может пройти и другой человек. Для этого нужно открыть <a href="' + base + '" style="color:#ffffff;">ссылку исследования</a> заново. Один человек проходит исследование один раз.</p>'
-      + '<p>Пожалуйста, не рассказывайте о его содержании тем, кто ещё может его пройти.</p>');
+      + '<p>Вопросы об исследовании можно задать в Telegram: ' + CONTACT + '</p>'
+      + '<p>Вкладку можно закрыть.</p>');
   };
   var ua = window.navigator.userAgent || '';
   var mobile = /Android|iPhone|iPad|iPod|Windows Phone|IEMobile|Opera Mini|Mobi/i.test(ua) || (/Macintosh/i.test(ua) && (window.navigator.maxTouchPoints || 0) > 1);
@@ -160,7 +151,7 @@ JS_GATE = '''(function () {
         .then(function (r) { return r.json().then(function (d) { return [r.status, d]; }, function () { return [r.status, {}]; }); })
         .then(function (res) {
           var st = res[0], d = res[1] || {};
-          if (st === 201 || st === 202 || d.error === 'FILE_EXISTS') { done.push({ k: pend.k || '', c: pend.c, t: Date.now() }); lsSet(LS_DONE, JSON.stringify(done)); lsDel(LS_PEND); showCode(pend.c); }
+          if (st === 201 || st === 202 || d.error === 'FILE_EXISTS') { done.push({ k: pend.k || '', t: Date.now() }); lsSet(LS_DONE, JSON.stringify(done)); lsDel(LS_PEND); showDone(); }
           else { fail(d.error || ('HTTP ' + st)); }
         })
         .catch(function () { fail(''); });
@@ -174,10 +165,9 @@ JS_GATE = '''(function () {
     send(); return;
   }
   if (/[?&]done=1(&|$)/.test(qs)) {
-    // код берётся из записи браузера; если хранилище недоступно, из адреса, куда его дописал последний экран
-    var cm = qs.match(/[?&]c=([0-9]{6})(&|$)/);
-    var last = (done.length && done[done.length - 1].c) ? String(done[done.length - 1].c) : (cm ? cm[1] : '');
-    if (last) { window.MAGIC_GATE = 'done'; showCode(last); return; }
+    // о завершённом прохождении говорит запись в хранилище браузера; если хранилище недоступно,
+    // пометка s=1 в адресе, которую дописал последний экран после ответа сервера о сохранении
+    if (done.length || /[?&]s=1(&|$)/.test(qs)) { window.MAGIC_GATE = 'done'; showDone(); return; }
   }
   if (mobile) {
     window.MAGIC_GATE = 'mobile';
@@ -223,7 +213,7 @@ if (window.MAGIC_GATE) { throw new Error('magic_vkr: эксперимент не
   };
   try { new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) {}
 })();
-'''.replace('__CHANNEL__', json.dumps(CHANNEL, ensure_ascii=False)).replace('__CONTACT__', json.dumps(CONTACT, ensure_ascii=False))
+'''.replace('__CONTACT__', json.dumps(CONTACT, ensure_ascii=False))
 
 # ---------- таблица условий для опросника Тобасика ----------
 SUBSCALE = {1:'TRB',8:'TRB',15:'TRB',22:'TRB', 2:'Psi',9:'Psi',16:'Psi',23:'Psi',
@@ -263,7 +253,7 @@ S['Save wide csv file'].val = True
 S['Save csv file'].val = False
 S['Save log file'].val = True
 S['Data filename'].val = "'data/%s_%s' % (expName, expInfo['date'])"
-S['End Message'].val = 'Спасибо! Нажмите OK, чтобы открыть страницу с кодом участника.'
+S['End Message'].val = 'Спасибо! Нажмите OK, чтобы завершить.'
 S['Enable Escape'].val = True
 S['Show mouse'].val = True
 S['frameRateMsg'].val = 'Экран загружается, подождите секунду, пожалуйста'
@@ -334,7 +324,7 @@ _cw = code(r, 'code_assign',
  **{'End Routine': "thisExp.addData('welcome_time', t)\n",
     'End JS Routine': "psychoJS.experiment.addData('welcome_time', t);\npsychoJS.experiment.addData('cond_wait', cond_wait_t);\n",
     # возраст меньше 18 лет или записанный не числом: вместо условий участия показано сообщение, экран не закрывается
-    'Begin JS Routine': "cond_wait_t = 0;\nif (entry_stop === 1) { welcome_text.setText(TXT_STOP_MINOR); } else if (entry_stop === 2) { welcome_text.setText(TXT_STOP_AGE); } else if (entry_stop === 3) { welcome_text.setText(TXT_STOP_REPEAT_A + (repeat_code ? (TXT_STOP_REPEAT_CODE + repeat_code.slice(0, 3) + ' ' + repeat_code.slice(3) + '\\n\\n') : '') + TXT_STOP_REPEAT_B); }\n",
+    'Begin JS Routine': "cond_wait_t = 0;\nif (entry_stop === 1) { welcome_text.setText(TXT_STOP_MINOR); } else if (entry_stop === 2) { welcome_text.setText(TXT_STOP_AGE); } else if (entry_stop === 3) { welcome_text.setText(TXT_STOP_REPEAT_A + TXT_STOP_REPEAT_B); }\n",
     # пока ждём номер группы от DataPipe (не дольше 5 с), экран приветствия не закрывается, даже если пробел уже нажат
     'Each JS Frame': "if (entry_stop) { continueRoutine = true; } else if (cond_pending && t < 5) { continueRoutine = true; cond_wait_t = t; }\n",
     'Begin Experiment':
@@ -344,8 +334,6 @@ group_source = 'url'
 _sex = str(expInfo.get('пол', '')).strip()
 _age = str(expInfo.get('возраст', '')).strip()
 nDebug = 1 if _age == '0' else 0
-raffle_code = '000000' if nDebug else str(random.randint(100000, 999999))
-thisExp.addData('raffle_code', raffle_code)
 thisExp.addData('age_block_prev', 0)
 thisExp.addData('sex', {'женский': 'f', 'мужской': 'm', 'не указывать': 'na'}.get(_sex, _sex))
 thisExp.addData('age', _age)
@@ -392,7 +380,7 @@ psychoJS.experiment.addData('sex', ({'женский': 'f', 'мужской': 'm
 psychoJS.experiment.addData('age', _age);
 var _age_num = /^[0-9]{1,3}$/.test(_age) ? parseInt(_age) : -1;
 psychoJS.experiment.addData('age_ok', (_age_num >= 18 && _age_num <= 99) ? 1 : 0);
-// Хранилище браузера: история прохождений, код участника, неотправленные ответы. Имя не запрашивается, поэтому
+// Хранилище браузера: история прохождений и неотправленные ответы. Имя не запрашивается, поэтому
 // история ведётся на браузер. Ошибки доступа к хранилищу не мешают эксперименту.
 ls_get = function(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } };
 ls_set = function(k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) {} };
@@ -403,13 +391,6 @@ if (!nDebug) { if (_age_num < 0 || _age_num > 99) { entry_stop = 2; } else if (_
 var _minor_before = (ls_get('magic_vkr_minor') === '1') ? 1 : 0;
 if (entry_stop === 1) { ls_set('magic_vkr_minor', '1'); }
 psychoJS.experiment.addData('age_block_prev', _minor_before);
-// Код участника: шесть случайных цифр. Показывается на последнем экране после сохранения ответов.
-raffle_code = '000000';
-if (!nDebug) {
-  try { var _ra = new Uint32Array(1); window.crypto.getRandomValues(_ra); raffle_code = String(100000 + (_ra[0] % 900000)); }
-  catch (e) { raffle_code = String(100000 + Math.floor(Math.random() * 900000)); }
-}
-psychoJS.experiment.addData('raffle_code', raffle_code);
 // момент начала по всемирному времени (мс): порядок прохождений не зависит от часового пояса участника
 psychoJS.experiment.addData('utc_start_ms', Date.now());
 // Узкое окно (экран 4:3 или 5:4, окно не на весь экран): текст шириной 1,5 высоты окна не помещается по ширине.
@@ -444,7 +425,7 @@ done_list = function() {
   if (Object.prototype.toString.call(dl) !== '[object Array]') { dl = dl ? [dl] : []; }
   return dl;
 };
-done_add = function(k, c) { var dl = done_list(); dl.push({ k: k, c: c, t: Date.now() }); ls_set('magic_vkr_done', JSON.stringify(dl)); };
+done_add = function(k) { var dl = done_list(); dl.push({ k: k, t: Date.now() }); ls_set('magic_vkr_done', JSON.stringify(dl)); };
 hist_update = function(field, value) {
   if (nDebug || entry_stop) { return; }
   var hs = {}; try { hs = JSON.parse(ls_get('magic_vkr_hist') || '{}') || {}; } catch (e) { hs = {}; }
@@ -466,11 +447,7 @@ psychoJS.experiment.addData('browser_prev_starts', _bs);
 psychoJS.experiment.addData('browser_prev_choice', _bc);
 psychoJS.experiment.addData('browser_prev_completed', _bd);
 // тот же пол и тот же возраст в этом браузере уже дошли до конца: это тот же человек, новое прохождение не начинается
-repeat_code = '';
-if (!nDebug && !entry_stop && prev_completed > 0) {
-  entry_stop = 3;
-  var _dl = done_list(); for (var _di = 0; _di < _dl.length; _di++) { if (_dl[_di] && _dl[_di].k === name_hash && _dl[_di].c) { repeat_code = String(_dl[_di].c); } }
-}
+if (!nDebug && !entry_stop && prev_completed > 0) { entry_stop = 3; }
 hist_update('s');
 if (entry_stop) { g = '1'; group_source = 'blocked'; }
 if (['1','2','3','4'].indexOf(g) < 0) {
@@ -539,7 +516,7 @@ dp_send = function(tag) {
   // копия ответов остаётся в браузере, пока сервер не подтвердит приём: если вкладку закроют без связи,
   // при следующем открытии ссылки ответы отправятся без повторного прохождения (проверка перед запуском)
   var keep = (!nDebug && !tag);
-  if (keep) { ls_set('magic_vkr_pending', JSON.stringify({ b: body, c: raffle_code, k: name_hash, t: Date.now() })); }
+  if (keep) { ls_set('magic_vkr_pending', JSON.stringify({ b: body, k: name_hash, t: Date.now() })); }
   dp_state = 'sending'; dp_attempts = 0;
   var attempt = function() {
     dp_attempts += 1;
@@ -549,7 +526,7 @@ dp_send = function(tag) {
         var st = res[0], d = res[1] || {};
         // 201 сохранено, 202 принято в очередь; FILE_EXISTS при повторе значит, что первая попытка дошла
         if (st === 201 || st === 202 || d.error === 'FILE_EXISTS') {
-          if (keep) { done_add(name_hash, raffle_code); try { window.localStorage.removeItem('magic_vkr_pending'); } catch (e) {} }
+          if (keep) { done_add(name_hash); try { window.localStorage.removeItem('magic_vkr_pending'); } catch (e) {} }
           dp_state = 'ok'; dp_error = ''; console.log('DataPipe:', st, d); return;
         }
         dp_error = d.error || ('HTTP ' + st);
@@ -564,7 +541,7 @@ try { window.addEventListener('online', function() { if (dp_state === 'failed') 
 choice_resp = ''; choice_rt = -1; control_resp = ''; control_rt = -1; nEffort = 0; nBefore = 0; nAfter = 0; tob_resp = {}; neu_resp = {};
 """})
 _cw.params['Begin JS Experiment'].val = ('GROUP_LIST = %s;\n' % json.dumps(GROUP_LIST)
-    + 'TXT_STOP_MINOR = %s;\nTXT_STOP_AGE = %s;\nTXT_STOP_REPEAT_A = %s;\nTXT_STOP_REPEAT_CODE = %s;\nTXT_STOP_REPEAT_B = %s;\n' % tuple(json.dumps(x, ensure_ascii=False) for x in (TXT_STOP_MINOR, TXT_STOP_AGE, TXT_STOP_REPEAT_A, TXT_STOP_REPEAT_CODE, TXT_STOP_REPEAT_B))
+    + 'TXT_STOP_MINOR = %s;\nTXT_STOP_AGE = %s;\nTXT_STOP_REPEAT_A = %s;\nTXT_STOP_REPEAT_B = %s;\n' % tuple(json.dumps(x, ensure_ascii=False) for x in (TXT_STOP_MINOR, TXT_STOP_AGE, TXT_STOP_REPEAT_A, TXT_STOP_REPEAT_B))
     + _cw.params['Begin JS Experiment'].val)
 _cw.params['Before JS Experiment'].val = JS_GATE
 exp.flow.addRoutine(r, pos=len(exp.flow))
@@ -966,17 +943,16 @@ exp.flow.addRoutine(r, pos=len(exp.flow))
 # --- 9. thanks + отправка данных через DataPipe ---
 r = routine('thanks')
 code(r, 'code_score', **{'Begin Routine': "thisExp.addData('total_time', globalClock.getTime())\nthisExp.addData('blur_count', blur_count)\nthisExp.addData('neu_n_answered', sum(1 for v in neu_resp.values() if v is not None))\nSUB = {'TRB': [1, 8, 15, 22], 'Psi': [2, 9, 16, 23], 'Witch': [3, 10, 17, 24], 'Super': [4, 11, 18],\n       'Spirit': [5, 12, 19, 25], 'ELF': [6, 13, 20], 'Precog': [7, 14, 21, 26]}\ndef _v(i):\n    x = tob_resp.get(i)\n    if x is None: return None\n    x = float(x)\n    return 8 - x if i == 23 else x\nvals = [_v(i) for i in range(1, 27)]\nif all(v is not None for v in vals):\n    for k, idx in SUB.items():\n        thisExp.addData('RPBS_' + k, sum(_v(i) for i in idx))\n    thisExp.addData('RPBS_total', sum(vals))\n    thisExp.addData('RPBS_mean', sum(vals) / 26.0)\n", 'Begin JS Routine': "psychoJS.experiment.addData('total_time', globalClock.getTime());\npsychoJS.experiment.addData('blur_count', blur_count);\nvar _nn = 0; for (var _k in neu_resp) { if (neu_resp[_k] !== null && neu_resp[_k] !== undefined) _nn += 1; } psychoJS.experiment.addData('neu_n_answered', _nn);\nvar SUB = {'TRB': [1, 8, 15, 22], 'Psi': [2, 9, 16, 23], 'Witch': [3, 10, 17, 24], 'Super': [4, 11, 18],\n       'Spirit': [5, 12, 19, 25], 'ELF': [6, 13, 20], 'Precog': [7, 14, 21, 26]};\nfunction _v(i) { var x = tob_resp[i]; if (x === undefined || x === null) return null; x = Number(x); return (i === 23) ? 8 - x : x; }\nvar vals = []; var ok = true;\nfor (var i = 1; i <= 26; i++) { var v = _v(i); if (v === null) ok = false; vals.push(v); }\nif (ok) {\n  for (var k in SUB) { var ssum = 0; for (var j = 0; j < SUB[k].length; j++) { ssum += _v(SUB[k][j]); } psychoJS.experiment.addData('RPBS_' + k, ssum); }\n  var tot = vals.reduce(function(a, b) { return a + b; }, 0);\n  psychoJS.experiment.addData('RPBS_total', tot);\n  psychoJS.experiment.addData('RPBS_mean', tot / 26.0);\n}\n"})
-text(r, 'thanks_text', TXT_THANKS_LOCAL, pos=(0, 0.22))
-# код участника крупно и пояснение к нему: онлайн появляются после ответа сервера о сохранении
-text(r, 'thanks_code', '', pos=(0, -0.03), h=0.085, color='gold')
-text(r, 'thanks_note', '', pos=(0, -0.27), h=0.027, wrap=1.4)
+text(r, 'thanks_text', TXT_THANKS_LOCAL, pos=(0, 0.2))
+# просьба не рассказывать о содержании и клавиша завершения: онлайн появляются после ответа сервера о сохранении
+text(r, 'thanks_note', '', pos=(0, -0.03), h=0.031, wrap=1.4)
 # Онлайн данные отправляются в начале этого экрана, а не после нажатия пробела: участник видит, что ответы сохранены,
 # и только после этого может завершить. При сбое сети отправка повторяется, клавиша R запускает её ещё раз.
 code(r, 'code_datapipe', **{
- 'Begin JS Experiment': "TXT_THANKS_BASE = %s;\nTXT_SAVING = %s;\nTXT_SAVED = %s;\nTXT_SAVE_FAILED = %s;\nTXT_SAVE_OFF = %s;\nTXT_CODE_NOTE = %s;\nTXT_SAVE_REFUSED = %s;\n" % tuple(
-     json.dumps(x, ensure_ascii=False) for x in (TXT_THANKS_BASE, TXT_SAVING, TXT_SAVED, TXT_SAVE_FAILED, TXT_SAVE_OFF, TXT_CODE_NOTE, TXT_SAVE_REFUSED)),
- 'Begin Experiment': "TXT_CODE_NOTE = %r\n" % TXT_CODE_NOTE,
- 'Begin Routine': "event.clearEvents()\nthanks_code.text = raffle_code[:3] + ' ' + raffle_code[3:]\nthanks_note.text = TXT_CODE_NOTE\n",
+ 'Begin JS Experiment': "TXT_THANKS_BASE = %s;\nTXT_SAVING = %s;\nTXT_SAVED = %s;\nTXT_SAVE_FAILED = %s;\nTXT_SAVE_OFF = %s;\nTXT_DONE_NOTE = %s;\nTXT_SAVE_REFUSED = %s;\n" % tuple(
+     json.dumps(x, ensure_ascii=False) for x in (TXT_THANKS_BASE, TXT_SAVING, TXT_SAVED, TXT_SAVE_FAILED, TXT_SAVE_OFF, TXT_DONE_NOTE, TXT_SAVE_REFUSED)),
+ 'Begin Experiment': "TXT_DONE_NOTE = %r\n" % TXT_DONE_NOTE,
+ 'Begin Routine': "event.clearEvents()\nthanks_note.text = TXT_DONE_NOTE\n",
  'Begin JS Routine': """psychoJS.eventManager.clearEvents();
 hist_update('d');
 dp_shown = '';
@@ -992,10 +968,9 @@ dp_send('');
   dp_shown = dp_state;
   if (dp_state === 'ok') {
     thanks_text.setText(TXT_THANKS_BASE + TXT_SAVED);
-    thanks_code.setText(raffle_code.slice(0, 3) + ' ' + raffle_code.slice(3));
-    thanks_note.setText(TXT_CODE_NOTE);
+    thanks_note.setText(TXT_DONE_NOTE);
   } else {
-    thanks_code.setText(''); thanks_note.setText('');
+    thanks_note.setText('');
     // сбой сети и отказ сервера различаются: при отказе участник видит код ошибки и просьбу написать исследователю
     var _fail = (dp_error && dp_error !== 'network') ? TXT_SAVE_REFUSED.replace('{err}', String(dp_error)) : TXT_SAVE_FAILED;
     thanks_text.setText(TXT_THANKS_BASE + ((dp_state === 'failed') ? _fail : ((dp_state === 'off') ? TXT_SAVE_OFF : TXT_SAVING)));
@@ -1006,8 +981,8 @@ if (dp_state === 'failed' && _tk.indexOf('r') >= 0) { dp_send(''); }
 else if (dp_state !== 'sending' && _tk.indexOf('space') >= 0) { continueRoutine = false; }
 """,
  # после кнопки OK в завершающем окне открывается та же ссылка с пометкой ?done=1: проверка перед запуском показывает
- # на ней код участника (его можно скопировать) и ссылку на канал, а неотправленные ответы отправляет ещё раз
- 'End JS Routine': """if (!nDebug && dp_state !== 'off') { try { psychoJS.setRedirectUrls(window.location.origin + window.location.pathname + '?done=1' + ((dp_state === 'ok') ? '&c=' + raffle_code : ''), undefined); } catch (e) {} }
+ # на ней страницу с благодарностью, а неотправленные ответы отправляет ещё раз
+ 'End JS Routine': """if (!nDebug && dp_state !== 'off') { try { psychoJS.setRedirectUrls(window.location.origin + window.location.pathname + '?done=1' + ((dp_state === 'ok') ? '&s=1' : ''), undefined); } catch (e) {} }
 """,
  'End JS Experiment': """// Отправка уже выполнена на последнем экране. Если эксперимент закрыт раньше (отладочный выход по Esc),
 // отправляется то, что успело накопиться, с пометкой partial в имени файла.

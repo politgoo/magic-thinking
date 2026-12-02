@@ -22,7 +22,6 @@ let PILOTING = util.getUrlParameters().has('__pilotToken');
 // Start code blocks for 'Before Experiment'
 (function () {
   var LS_DONE = 'magic_vkr_done', LS_PEND = 'magic_vkr_pending';
-  var CHANNEL = "t.me/+6Szudf6yWD5kMTcy";
   var CONTACT = "@politgoo";
   var lsGet = function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } };
   var lsSet = function (k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) {} };
@@ -38,16 +37,13 @@ let PILOTING = util.getUrlParameters().has('__pilotToken');
     }
     box.innerHTML = '<div style="max-width:660px;">' + html + '</div>';
   };
-  var fmt = function (c) { c = String(c || ''); return c.slice(0, 3) + ' ' + c.slice(3); };
   var base = ''; try { base = window.location.origin + window.location.pathname; } catch (e) {}
-  var link = '<a href="https://' + CHANNEL + '" target="_blank" rel="noopener" style="color:#ffffff;">' + CHANNEL + '</a>';
-  var showCode = function (c) {
-    show('<p>Спасибо за участие в исследовании! Ответы сохранены.</p>'
-      + '<p style="margin-bottom:0;">Ваш код участника</p>'
-      + '<p id="magic_code" style="font-size:52px;letter-spacing:4px;color:#ffd700;margin:4px 0 16px 0;">' + fmt(c) + '</p>'
-      + '<p>Сохраните этот код. По нему проводится розыгрыш среди участников исследования, а правила и итоги публикуются в Telegram-канале ' + link + '</p>'
+  var showDone = function () {
+    show('<p id="magic_done">Спасибо за участие в исследовании! Ответы сохранены.</p>'
+      + '<p>Пожалуйста, не рассказывайте о его содержании тем, кто ещё может его пройти.</p>'
       + '<p>На этом компьютере исследование может пройти и другой человек. Для этого нужно открыть <a href="' + base + '" style="color:#ffffff;">ссылку исследования</a> заново. Один человек проходит исследование один раз.</p>'
-      + '<p>Пожалуйста, не рассказывайте о его содержании тем, кто ещё может его пройти.</p>');
+      + '<p>Вопросы об исследовании можно задать в Telegram: ' + CONTACT + '</p>'
+      + '<p>Вкладку можно закрыть.</p>');
   };
   var ua = window.navigator.userAgent || '';
   var mobile = /Android|iPhone|iPad|iPod|Windows Phone|IEMobile|Opera Mini|Mobi/i.test(ua) || (/Macintosh/i.test(ua) && (window.navigator.maxTouchPoints || 0) > 1);
@@ -62,7 +58,7 @@ let PILOTING = util.getUrlParameters().has('__pilotToken');
         .then(function (r) { return r.json().then(function (d) { return [r.status, d]; }, function () { return [r.status, {}]; }); })
         .then(function (res) {
           var st = res[0], d = res[1] || {};
-          if (st === 201 || st === 202 || d.error === 'FILE_EXISTS') { done.push({ k: pend.k || '', c: pend.c, t: Date.now() }); lsSet(LS_DONE, JSON.stringify(done)); lsDel(LS_PEND); showCode(pend.c); }
+          if (st === 201 || st === 202 || d.error === 'FILE_EXISTS') { done.push({ k: pend.k || '', t: Date.now() }); lsSet(LS_DONE, JSON.stringify(done)); lsDel(LS_PEND); showDone(); }
           else { fail(d.error || ('HTTP ' + st)); }
         })
         .catch(function () { fail(''); });
@@ -76,10 +72,9 @@ let PILOTING = util.getUrlParameters().has('__pilotToken');
     send(); return;
   }
   if (/[?&]done=1(&|$)/.test(qs)) {
-    // код берётся из записи браузера; если хранилище недоступно, из адреса, куда его дописал последний экран
-    var cm = qs.match(/[?&]c=([0-9]{6})(&|$)/);
-    var last = (done.length && done[done.length - 1].c) ? String(done[done.length - 1].c) : (cm ? cm[1] : '');
-    if (last) { window.MAGIC_GATE = 'done'; showCode(last); return; }
+    // о завершённом прохождении говорит запись в хранилище браузера; если хранилище недоступно,
+    // пометка s=1 в адресе, которую дописал последний экран после ответа сервера о сохранении
+    if (done.length || /[?&]s=1(&|$)/.test(qs)) { window.MAGIC_GATE = 'done'; showDone(); return; }
   }
   if (mobile) {
     window.MAGIC_GATE = 'mobile';
@@ -225,10 +220,10 @@ flowScheduler.add(row_entryRoutineEnd());
 flowScheduler.add(thanksRoutineBegin());
 flowScheduler.add(thanksRoutineEachFrame());
 flowScheduler.add(thanksRoutineEnd());
-flowScheduler.add(quitPsychoJS, 'Спасибо! Нажмите OK, чтобы открыть страницу с кодом участника.', true);
+flowScheduler.add(quitPsychoJS, 'Спасибо! Нажмите OK, чтобы завершить.', true);
 
 // quit if user presses Cancel in dialog box:
-dialogCancelScheduler.add(quitPsychoJS, 'Спасибо! Нажмите OK, чтобы открыть страницу с кодом участника.', false);
+dialogCancelScheduler.add(quitPsychoJS, 'Спасибо! Нажмите OK, чтобы завершить.', false);
 
 psychoJS.start({
   expName: expName,
@@ -282,7 +277,6 @@ var GROUP_LIST;
 var TXT_STOP_MINOR;
 var TXT_STOP_AGE;
 var TXT_STOP_REPEAT_A;
-var TXT_STOP_REPEAT_CODE;
 var TXT_STOP_REPEAT_B;
 var DATAPIPE_ID;
 var group_source;
@@ -294,7 +288,6 @@ var nDebug;
 var ls_get;
 var ls_set;
 var entry_stop;
-var raffle_code;
 var view_scale_min;
 var view_scale;
 var name_hash;
@@ -305,7 +298,6 @@ var session_id;
 var prev_starts;
 var prev_choice_seen;
 var prev_completed;
-var repeat_code;
 var g;
 var group;
 var blur_count;
@@ -408,14 +400,13 @@ var row_box;
 var row_done;
 var thanksClock;
 var thanks_text;
-var thanks_code;
 var thanks_note;
 var TXT_THANKS_BASE;
 var TXT_SAVING;
 var TXT_SAVED;
 var TXT_SAVE_FAILED;
 var TXT_SAVE_OFF;
-var TXT_CODE_NOTE;
+var TXT_DONE_NOTE;
 var TXT_SAVE_REFUSED;
 var globalClock;
 var routineTimer;
@@ -455,7 +446,6 @@ async function experimentInit() {
   TXT_STOP_MINOR = "Спасибо за интерес к исследованию.\n\nВ нём участвуют только люди от 18 лет, поэтому пройти его не получится. Вкладку можно закрыть.";
   TXT_STOP_AGE = "Возраст нужно указать числом, например 27.\n\nОбновите страницу и введите возраст цифрами. Чтобы выйти из полноэкранного режима, нажмите Esc.";
   TXT_STOP_REPEAT_A = "На этом компьютере человек того же пола и возраста уже прошёл исследование, а проходят его один раз.\n\n";
-  TXT_STOP_REPEAT_CODE = "Код участника этого прохождения: ";
   TXT_STOP_REPEAT_B = "Если раньше исследование проходил другой человек, а сейчас его хотите пройти вы, откройте, пожалуйста, ссылку в другом браузере.";
   var _gi = function(k) { var v = expInfo[k]; if (v === undefined) { v = expInfo[k + '|req']; } return String(v === undefined || v === null ? '' : v).trim(); };
   var g = String(expInfo['group'] || '').trim();
@@ -468,7 +458,7 @@ async function experimentInit() {
   psychoJS.experiment.addData('age', _age);
   var _age_num = /^[0-9]{1,3}$/.test(_age) ? parseInt(_age) : -1;
   psychoJS.experiment.addData('age_ok', (_age_num >= 18 && _age_num <= 99) ? 1 : 0);
-  // Хранилище браузера: история прохождений, код участника, неотправленные ответы. Имя не запрашивается, поэтому
+  // Хранилище браузера: история прохождений и неотправленные ответы. Имя не запрашивается, поэтому
   // история ведётся на браузер. Ошибки доступа к хранилищу не мешают эксперименту.
   ls_get = function(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } };
   ls_set = function(k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) {} };
@@ -479,13 +469,6 @@ async function experimentInit() {
   var _minor_before = (ls_get('magic_vkr_minor') === '1') ? 1 : 0;
   if (entry_stop === 1) { ls_set('magic_vkr_minor', '1'); }
   psychoJS.experiment.addData('age_block_prev', _minor_before);
-  // Код участника: шесть случайных цифр. Показывается на последнем экране после сохранения ответов.
-  raffle_code = '000000';
-  if (!nDebug) {
-    try { var _ra = new Uint32Array(1); window.crypto.getRandomValues(_ra); raffle_code = String(100000 + (_ra[0] % 900000)); }
-    catch (e) { raffle_code = String(100000 + Math.floor(Math.random() * 900000)); }
-  }
-  psychoJS.experiment.addData('raffle_code', raffle_code);
   // момент начала по всемирному времени (мс): порядок прохождений не зависит от часового пояса участника
   psychoJS.experiment.addData('utc_start_ms', Date.now());
   // Узкое окно (экран 4:3 или 5:4, окно не на весь экран): текст шириной 1,5 высоты окна не помещается по ширине.
@@ -520,7 +503,7 @@ async function experimentInit() {
     if (Object.prototype.toString.call(dl) !== '[object Array]') { dl = dl ? [dl] : []; }
     return dl;
   };
-  done_add = function(k, c) { var dl = done_list(); dl.push({ k: k, c: c, t: Date.now() }); ls_set('magic_vkr_done', JSON.stringify(dl)); };
+  done_add = function(k) { var dl = done_list(); dl.push({ k: k, t: Date.now() }); ls_set('magic_vkr_done', JSON.stringify(dl)); };
   hist_update = function(field, value) {
     if (nDebug || entry_stop) { return; }
     var hs = {}; try { hs = JSON.parse(ls_get('magic_vkr_hist') || '{}') || {}; } catch (e) { hs = {}; }
@@ -542,11 +525,7 @@ async function experimentInit() {
   psychoJS.experiment.addData('browser_prev_choice', _bc);
   psychoJS.experiment.addData('browser_prev_completed', _bd);
   // тот же пол и тот же возраст в этом браузере уже дошли до конца: это тот же человек, новое прохождение не начинается
-  repeat_code = '';
-  if (!nDebug && !entry_stop && prev_completed > 0) {
-    entry_stop = 3;
-    var _dl = done_list(); for (var _di = 0; _di < _dl.length; _di++) { if (_dl[_di] && _dl[_di].k === name_hash && _dl[_di].c) { repeat_code = String(_dl[_di].c); } }
-  }
+  if (!nDebug && !entry_stop && prev_completed > 0) { entry_stop = 3; }
   hist_update('s');
   if (entry_stop) { g = '1'; group_source = 'blocked'; }
   if (['1','2','3','4'].indexOf(g) < 0) {
@@ -615,7 +594,7 @@ async function experimentInit() {
     // копия ответов остаётся в браузере, пока сервер не подтвердит приём: если вкладку закроют без связи,
     // при следующем открытии ссылки ответы отправятся без повторного прохождения (проверка перед запуском)
     var keep = (!nDebug && !tag);
-    if (keep) { ls_set('magic_vkr_pending', JSON.stringify({ b: body, c: raffle_code, k: name_hash, t: Date.now() })); }
+    if (keep) { ls_set('magic_vkr_pending', JSON.stringify({ b: body, k: name_hash, t: Date.now() })); }
     dp_state = 'sending'; dp_attempts = 0;
     var attempt = function() {
       dp_attempts += 1;
@@ -625,7 +604,7 @@ async function experimentInit() {
           var st = res[0], d = res[1] || {};
           // 201 сохранено, 202 принято в очередь; FILE_EXISTS при повторе значит, что первая попытка дошла
           if (st === 201 || st === 202 || d.error === 'FILE_EXISTS') {
-            if (keep) { done_add(name_hash, raffle_code); try { window.localStorage.removeItem('magic_vkr_pending'); } catch (e) {} }
+            if (keep) { done_add(name_hash); try { window.localStorage.removeItem('magic_vkr_pending'); } catch (e) {} }
             dp_state = 'ok'; dp_error = ''; console.log('DataPipe:', st, d); return;
           }
           dp_error = d.error || ('HTTP ' + st);
@@ -1647,25 +1626,13 @@ async function experimentInit() {
   thanks_text = new visual.TextStim({
     win: psychoJS.window,
     name: 'thanks_text',
-    text: 'Спасибо за участие!\n\nКнопка «Магия» не влияет на события: она использовалась, чтобы изучить, как люди принимают решения в ситуации неопределённости. Если вам предлагалось напечатать алфавит, это задание измеряло готовность прилагать усилия.\n\nНажмите пробел, чтобы завершить.',
+    text: 'Спасибо за участие!\n\nКнопка «Магия» не влияет на события: она использовалась, чтобы изучить, как люди принимают решения в ситуации неопределённости. Если вам предлагалось напечатать алфавит, это задание измеряло готовность прилагать усилия.',
     font: 'Arial',
     units: undefined, 
-    pos: [0, 0.22], draggable: false, height: 0.031,  wrapWidth: 1.4, ori: 0.0,
+    pos: [0, 0.2], draggable: false, height: 0.031,  wrapWidth: 1.4, ori: 0.0,
     languageStyle: 'LTR',
     color: new util.Color('white'),  opacity: undefined,
     depth: -1.0 
-  });
-  
-  thanks_code = new visual.TextStim({
-    win: psychoJS.window,
-    name: 'thanks_code',
-    text: '',
-    font: 'Arial',
-    units: undefined, 
-    pos: [0, (- 0.03)], draggable: false, height: 0.085,  wrapWidth: 1.4, ori: 0.0,
-    languageStyle: 'LTR',
-    color: new util.Color('gold'),  opacity: undefined,
-    depth: -2.0 
   });
   
   thanks_note = new visual.TextStim({
@@ -1674,19 +1641,19 @@ async function experimentInit() {
     text: '',
     font: 'Arial',
     units: undefined, 
-    pos: [0, (- 0.27)], draggable: false, height: 0.027,  wrapWidth: 1.4, ori: 0.0,
+    pos: [0, (- 0.03)], draggable: false, height: 0.031,  wrapWidth: 1.4, ori: 0.0,
     languageStyle: 'LTR',
     color: new util.Color('white'),  opacity: undefined,
-    depth: -3.0 
+    depth: -2.0 
   });
   
   // Run 'Begin Experiment' code from code_datapipe
   TXT_THANKS_BASE = "Спасибо за участие!\n\nКнопка «Магия» не влияет на события: она использовалась, чтобы изучить, как люди принимают решения в ситуации неопределённости. Если вам предлагалось напечатать алфавит, это задание измеряло готовность прилагать усилия.\n\n";
   TXT_SAVING = "Сохраняем ответы, это займёт несколько секунд. Пожалуйста, не закрывайте окно.";
-  TXT_SAVED = "Ответы сохранены. Ваш код участника:";
-  TXT_SAVE_FAILED = "Не удалось сохранить ответы: нет связи с сервером. Проверьте подключение к интернету и нажмите клавишу R (в русской раскладке К), чтобы отправить ещё раз. Код участника появится после сохранения.\n\nЕсли связь не восстановится, нажмите пробел и откройте ссылку исследования позже в этом же браузере: ответы отправятся без повторного прохождения.";
+  TXT_SAVED = "Ответы сохранены.";
+  TXT_SAVE_FAILED = "Не удалось сохранить ответы: нет связи с сервером. Проверьте подключение к интернету и нажмите клавишу R (в русской раскладке К), чтобы отправить ещё раз.\n\nЕсли связь не восстановится, нажмите пробел и откройте ссылку исследования позже в этом же браузере: ответы отправятся без повторного прохождения.";
   TXT_SAVE_OFF = "Ответы не сохранены: эксперимент не подключён к хранилищу данных (не вписан ID DataPipe). Пожалуйста, сообщите об этом исследователю. Нажмите пробел, чтобы завершить.";
-  TXT_CODE_NOTE = "Запишите код или сделайте снимок экрана. По этому коду проводится розыгрыш среди участников исследования. Ссылка на Telegram-канал с правилами и итогами появится на следующей странице.\n\nПожалуйста, не рассказывайте о содержании исследования тем, кто ещё может его пройти.\n\nНажмите пробел, чтобы завершить.";
+  TXT_DONE_NOTE = "Пожалуйста, не рассказывайте о содержании исследования тем, кто ещё может его пройти.\n\nНажмите пробел, чтобы завершить.";
   TXT_SAVE_REFUSED = "Сервер не принял ответы (ошибка: {err}). Пожалуйста, напишите об этом исследователю в Telegram: @politgoo\n\nОтветы хранятся в этом браузере. Нажмите клавишу R (в русской раскладке К), чтобы отправить ещё раз, или пробел, чтобы завершить: при следующем открытии ссылки в этом браузере ответы отправятся снова.";
   
   // Create some handy timers
@@ -1723,7 +1690,7 @@ function welcomeRoutineBegin(snapshot) {
     welcome_key.rt = undefined;
     _welcome_key_allKeys = [];
     cond_wait_t = 0;
-    if (entry_stop === 1) { welcome_text.setText(TXT_STOP_MINOR); } else if (entry_stop === 2) { welcome_text.setText(TXT_STOP_AGE); } else if (entry_stop === 3) { welcome_text.setText(TXT_STOP_REPEAT_A + (repeat_code ? (TXT_STOP_REPEAT_CODE + repeat_code.slice(0, 3) + ' ' + repeat_code.slice(3) + '\n\n') : '') + TXT_STOP_REPEAT_B); }
+    if (entry_stop === 1) { welcome_text.setText(TXT_STOP_MINOR); } else if (entry_stop === 2) { welcome_text.setText(TXT_STOP_AGE); } else if (entry_stop === 3) { welcome_text.setText(TXT_STOP_REPEAT_A + TXT_STOP_REPEAT_B); }
     
     psychoJS.experiment.addData('welcome.started', globalClock.getTime());
     welcomeMaxDuration = null
@@ -5824,7 +5791,6 @@ function thanksRoutineBegin(snapshot) {
     // keep track of which components have finished
     thanksComponents = [];
     thanksComponents.push(thanks_text);
-    thanksComponents.push(thanks_code);
     thanksComponents.push(thanks_note);
     
     for (const thisComponent of thanksComponents)
@@ -5858,21 +5824,6 @@ function thanksRoutineEachFrame() {
     }
     
     
-    // *thanks_code* updates
-    if (t >= 0.0 && thanks_code.status === PsychoJS.Status.NOT_STARTED) {
-      // keep track of start time/frame for later
-      thanks_code.tStart = t;  // (not accounting for frame time here)
-      thanks_code.frameNStart = frameN;  // exact frame index
-      
-      thanks_code.setAutoDraw(true);
-    }
-    
-    
-    // if thanks_code is active this frame...
-    if (thanks_code.status === PsychoJS.Status.STARTED) {
-    }
-    
-    
     // *thanks_note* updates
     if (t >= 0.0 && thanks_note.status === PsychoJS.Status.NOT_STARTED) {
       // keep track of start time/frame for later
@@ -5892,10 +5843,9 @@ function thanksRoutineEachFrame() {
       dp_shown = dp_state;
       if (dp_state === 'ok') {
         thanks_text.setText(TXT_THANKS_BASE + TXT_SAVED);
-        thanks_code.setText(raffle_code.slice(0, 3) + ' ' + raffle_code.slice(3));
-        thanks_note.setText(TXT_CODE_NOTE);
+        thanks_note.setText(TXT_DONE_NOTE);
       } else {
-        thanks_code.setText(''); thanks_note.setText('');
+        thanks_note.setText('');
         // сбой сети и отказ сервера различаются: при отказе участник видит код ошибки и просьбу написать исследователю
         var _fail = (dp_error && dp_error !== 'network') ? TXT_SAVE_REFUSED.replace('{err}', String(dp_error)) : TXT_SAVE_FAILED;
         thanks_text.setText(TXT_THANKS_BASE + ((dp_state === 'failed') ? _fail : ((dp_state === 'off') ? TXT_SAVE_OFF : TXT_SAVING)));
@@ -5942,7 +5892,7 @@ function thanksRoutineEnd(snapshot) {
       }
     }
     psychoJS.experiment.addData('thanks.stopped', globalClock.getTime());
-    if (!nDebug && dp_state !== 'off') { try { psychoJS.setRedirectUrls(window.location.origin + window.location.pathname + '?done=1' + ((dp_state === 'ok') ? '&c=' + raffle_code : ''), undefined); } catch (e) {} }
+    if (!nDebug && dp_state !== 'off') { try { psychoJS.setRedirectUrls(window.location.origin + window.location.pathname + '?done=1' + ((dp_state === 'ok') ? '&s=1' : ''), undefined); } catch (e) {} }
     
     // the Routine "thanks" was not non-slip safe, so reset the non-slip timer
     routineTimer.reset();
