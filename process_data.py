@@ -8,15 +8,17 @@
 полное совпадение считается повтором того же человека (excl_same_answers); добавлены отметки по критериям
 исключения из заявки (одинаковые ответы на шкалу, время вне 3–60 с, уход со вкладки), итоговая отметка analysis_ok
 учитывает все критерии.
-Версия от 1 декабря 2026 года: розыгрыша нет, кода участника в данных нет."""
-import sys, os, glob, csv
+Версия от 1 декабря 2026 года: розыгрыша нет, кода участника в данных нет.
+Версия от 2 декабря 2026 года: студенты указывают номер строки и группу (row_number, row_group); группа приводится
+к одному написанию (row_group_norm), список для начисления баллов пишется в students_points.csv."""
+import sys, os, glob, csv, re
 import pandas as pd
 
 folder = sys.argv[1] if len(sys.argv) > 1 else 'data'
 RT_MIN, RT_MAX = 3.0, 60.0   # границы времени на экранах контрольного вопроса и выбора, секунды (заявка v5_13)
 SAME_SHARE_MAX = 0.9         # доля совпавших ответов на 52 утверждения, начиная с которой прохождение из того же браузера считается повтором
 KEEP = ['session_id', 'cond_index', 'name_hash', 'prev_starts', 'prev_choice_seen', 'prev_completed', 'browser_prev_starts', 'browser_prev_choice', 'browser_prev_completed', 'src', 'cond_wait',
-        'name', 'sex', 'age', 'age_ok', 'age_block_prev', 'row_number', 'group', 'group_source', 'order', 'cost',
+        'name', 'sex', 'age', 'age_ok', 'age_block_prev', 'row_number', 'row_group', 'group', 'group_source', 'order', 'cost',
         'browser_id', 'user_agent', 'screen_w', 'screen_h', 'win_w', 'win_h', 'win_w_end', 'win_h_end', 'view_scale_min', 'lang', 'tz_offset_min', 'touch', 'blur_count', 'total_time', 'utc_start_ms', 'utc_end_ms',
         'welcome_time', 'consent_time', 'tob_instr_time', 'neu_instr_time', 'neu_n_answered', 'control_q_method', 'control_q_first_move', 'choice_method', 'choice_first_move', 'effort_deletions',
         'control_q_blur', 'choice_blur', 'susp_len', 'susp_time', 'row_time',
@@ -29,12 +31,12 @@ SUB = {'TRB': [1, 8, 15, 22], 'Psi': [2, 9, 16, 23], 'Witch': [3, 10, 17, 24], '
 
 rows = []
 for f in sorted(glob.glob(os.path.join(folder, '*.csv'))):
-    if os.path.basename(f) in ('participants.csv', 'participants_open.csv'):
+    if os.path.basename(f) in ('participants.csv', 'participants_open.csv', 'students_points.csv'):
         continue
     with open(f, encoding='utf-8-sig') as fh:
         head = fh.readline()
     sep = ';' if head.count(';') > head.count(',') else ','
-    df = pd.read_csv(f, sep=sep)
+    df = pd.read_csv(f, sep=sep, dtype={'row_number': str, 'row_group': str})
     rec = {'file': os.path.basename(f)}
     for c in KEEP:
         if c in df.columns:
@@ -167,10 +169,35 @@ for label, bad in (('1. незавершённые', out['complete'] != 1),
 out['analysis_ok'] = left.astype(int)
 if 'age_block_prev' in out.columns:
     print('возраст сначала указан меньше 18, затем исправлен (age_block_prev, решение за исследователем):', int((pd.to_numeric(out['age_block_prev'], errors='coerce') == 1).sum()))
+# 6. студенты, участвующие за баллы: номер строки и группа с предпоследнего экрана. Группу вводят по-разному
+#    (МОПЛ-125, МОПЛ125, мопл_125), поэтому она приводится к одному написанию: прописные буквы, без пробелов,
+#    дефисов и подчёркиваний; латинские буквы, которые выглядят как русские, заменяются русскими.
+#    row_num: номер строки числом (первое число из введённого).
+_LOOKALIKE = str.maketrans('ABCEHKMOPTXY', 'АВСЕНКМОРТХУ')
+def group_norm(v):
+    if v is None or (isinstance(v, float) and pd.isna(v)): return ''
+    return re.sub(r'[\s\-_\u2010-\u2015]+', '', str(v).upper().translate(_LOOKALIKE))
+for c in ('row_number', 'row_group'):
+    if c not in out.columns: out[c] = None
+out['row_group_norm'] = out['row_group'].map(group_norm)
+out['row_num'] = pd.to_numeric(out['row_number'].astype(str).str.extract(r'(\d+)')[0], errors='coerce').astype('Int64')
 out.to_csv(os.path.join(folder, 'participants.csv'), index=False, encoding='utf-8-sig')
-# версия для публикации: без кода и строки браузера и без номера строки в списке группы;
+# список для начисления баллов: прохождения, где заполнено хотя бы одно из двух полей, по группам и номерам строк.
+# student_dup = 1: та же группа и тот же номер строки уже встречались в более раннем прохождении.
+# Кому начислять баллы, решает исследователь по отметкам complete, repeat_*, excl_* и analysis_ok.
+st = out[(out['row_group_norm'] != '') | out['row_num'].notna()].copy()
+_both = (st['row_group_norm'] != '') & st['row_num'].notna()
+st['student_dup'] = 0
+st.loc[_both, 'student_dup'] = st[_both].duplicated(['row_group_norm', 'row_num'], keep='first').astype(int)
+_st_cols = ['row_group_norm', 'row_num', 'row_group', 'row_number', 'student_dup', 'date', 'src', 'complete', 'repeat_prior', 'repeat_dup',
+            'excl_same_answers', 'age_flag', 'excl_straight', 'excl_rt_fast', 'excl_rt_slow', 'excl_blur', 'analysis_ok', 'file']
+st[[c for c in _st_cols if c in st.columns]].sort_values(['row_group_norm', 'row_num'], kind='stable').to_csv(
+    os.path.join(folder, 'students_points.csv'), index=False, encoding='utf-8-sig')
+print('прохождений с номером строки или группой:', len(st), '->', os.path.join(folder, 'students_points.csv'),
+      '; из них с тем же студентом повторно (student_dup):', int(st['student_dup'].sum()))
+# версия для публикации: без кода и строки браузера, без номера строки и группы студента;
 # в старых файлах убираются также имя и его хеш
-OPEN_DROP = ['name', 'name_hash', 'row_number', 'browser_id', 'user_agent', 'person_key']
+OPEN_DROP = ['name', 'name_hash', 'row_number', 'row_group', 'row_group_norm', 'row_num', 'browser_id', 'user_agent', 'person_key']
 out.drop(columns=[c for c in OPEN_DROP if c in out.columns]).to_csv(os.path.join(folder, 'participants_open.csv'), index=False, encoding='utf-8-sig')
 print(len(out), 'прохождений ->', os.path.join(folder, 'participants.csv'), '; для анализа (analysis_ok = 1):', int(out['analysis_ok'].sum()))
 # Выбывание по группам. Номер условия (cond_index) выдаётся сервером по порядку каждому, кто прошёл проверку возраста и

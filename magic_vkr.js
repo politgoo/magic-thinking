@@ -396,7 +396,10 @@ var susp_box;
 var susp_done;
 var row_entryClock;
 var row_text;
+var row_label;
 var row_box;
+var group_label;
+var group_box;
 var row_done;
 var thanksClock;
 var thanks_text;
@@ -416,7 +419,7 @@ async function experimentInit() {
   welcome_text = new visual.TextBox({
     win: psychoJS.window,
     name: 'welcome_text',
-    text: 'Здравствуйте! Это исследование о том, как люди принимают решения. Его проводит Арина Севрюк, магистрантка факультета психологии РАНХиГС. Прохождение займёт от 15 до 20 минут.\n\nПожалуйста, проверьте условия участия:\n\n•  вам исполнилось 18 лет\n•  вы открыли исследование на компьютере или ноутбуке с клавиатурой\n•  вы проходите его в первый раз (засчитывается одно полное прохождение)\n•  у вас есть 20 минут без перерывов, и вы не будете переключаться на другие вкладки и окна\n\nЕсли всё так, нажмите пробел.',
+    text: 'Здравствуйте! Это исследование о том, как люди принимают решения. Его проводит Арина Севрюк, магистрант факультета психологии РАНХиГС. Прохождение займёт от 15 до 20 минут.\n\nПожалуйста, проверьте условия участия:\n\n•  вам исполнилось 18 лет\n•  вы открыли исследование на компьютере или ноутбуке с клавиатурой\n•  вы проходите его в первый раз (засчитывается одно полное прохождение)\n•  у вас есть 20 минут без перерывов, и вы не будете переключаться на другие вкладки и окна\n\nЕсли всё так, нажмите пробел.',
     placeholder: 'Type here...',
     font: 'Arial',
     pos: [0, (- 0.06)], 
@@ -623,7 +626,7 @@ async function experimentInit() {
   consent_text = new visual.TextBox({
     win: psychoJS.window,
     name: 'consent_text',
-    text: 'Участие добровольное. Вы можете прекратить его в любой момент, закрыв вкладку, и тогда ваши ответы не сохранятся.\n\nИмя и контакты не запрашиваются. Студенты, которые участвуют за баллы, в конце указывают номер строки в списке группы. Он нужен только для начисления баллов и не публикуется. Ответы анализируются в обобщённом виде, а обезличенные данные могут быть опубликованы вместе с результатами работы.\n\nПравильных и неправильных ответов здесь нет. Читайте текст на каждом экране и отвечайте так, как думаете. Программа отмечает ответы, данные без чтения заданий, и такие прохождения не засчитываются.\n\nЕсли связь с интернетом прервётся, продолжайте отвечать: ответы хранятся в браузере и отправляются на последнем экране. Страницу обновлять не нужно, иначе прохождение начнётся заново.\n\nВопросы можно задать исследователю в Telegram: @politgoo\n\nНажимая пробел, вы подтверждаете, что вам исполнилось 18 лет и что вы согласны участвовать.',
+    text: 'Участие добровольное. Вы можете прекратить его в любой момент, закрыв вкладку, и тогда ваши ответы не сохранятся.\n\nИмя и контакты не запрашиваются. Студенты, которые участвуют за баллы, в конце указывают номер строки и группу. Эти сведения нужны только для начисления баллов и не публикуются. Ответы анализируются в обобщённом виде, а обезличенные данные могут быть опубликованы вместе с результатами работы.\n\nПравильных и неправильных ответов здесь нет. Читайте текст на каждом экране и отвечайте так, как думаете. Если не читать задания, прохождение не засчитывается.\n\nЕсли связь с интернетом прервётся, продолжайте отвечать: ответы хранятся в браузере и отправляются на последнем экране. Страницу обновлять не нужно, иначе прохождение начнётся заново.\n\nВопросы можно задать исследователю в Telegram: @politgoo\n\nНажимая пробел, вы подтверждаете, что вам исполнилось 18 лет и что вы согласны участвовать.',
     placeholder: 'Type here...',
     font: 'Arial',
     pos: [0, (- 0.07)], 
@@ -1562,26 +1565,38 @@ async function experimentInit() {
   row_text = new visual.TextStim({
     win: psychoJS.window,
     name: 'row_text',
-    text: 'Студенты РАНХиГС, которые хотят получить баллы за участие, введите номер вашей строки в списке группы. Если баллы вам не нужны, оставьте поле пустым и нажмите «Готово».',
+    text: 'Студенты РАНХиГС, которые хотят получить баллы за участие, введите номер вашей строки и группу. Если баллы вам не нужны, оставьте поля пустыми и нажмите «Готово».',
     font: 'Arial',
     units: undefined, 
-    pos: [0, 0.25], draggable: false, height: 0.03,  wrapWidth: 1.3, ori: 0.0,
+    pos: [0, 0.27], draggable: false, height: 0.03,  wrapWidth: 1.3, ori: 0.0,
     languageStyle: 'LTR',
     color: new util.Color('white'),  opacity: undefined,
     depth: 0.0 
+  });
+  
+  row_label = new visual.TextStim({
+    win: psychoJS.window,
+    name: 'row_label',
+    text: 'Номер строки',
+    font: 'Arial',
+    units: undefined, 
+    pos: [0, 0.135], draggable: false, height: 0.027,  wrapWidth: 1.0, ori: 0.0,
+    languageStyle: 'LTR',
+    color: new util.Color('white'),  opacity: undefined,
+    depth: -1.0 
   });
   
   row_box = new visual.TextBox({
     win: psychoJS.window,
     name: 'row_box',
     text: '',
-    placeholder: 'номер строки',
+    placeholder: undefined,
     font: 'Arial',
-    pos: [0, 0.0], 
+    pos: [0, 0.07], 
     draggable: false,
     letterHeight: 0.035,
     lineSpacing: 1.0,
-    size: [0.5, 0.08],  units: undefined, 
+    size: [0.6, 0.08],  units: undefined, 
     ori: 0.0,
     color: 'black', colorSpace: 'rgb',
     fillColor: 'white', borderColor: undefined,
@@ -1594,7 +1609,45 @@ async function experimentInit() {
     editable: true,
     multiline: true,
     anchor: 'center',
-    depth: -1.0 
+    depth: -2.0 
+  });
+  
+  group_label = new visual.TextStim({
+    win: psychoJS.window,
+    name: 'group_label',
+    text: 'Группа, например МОПЛ-125',
+    font: 'Arial',
+    units: undefined, 
+    pos: [0, (- 0.035)], draggable: false, height: 0.027,  wrapWidth: 1.0, ori: 0.0,
+    languageStyle: 'LTR',
+    color: new util.Color('white'),  opacity: undefined,
+    depth: -3.0 
+  });
+  
+  group_box = new visual.TextBox({
+    win: psychoJS.window,
+    name: 'group_box',
+    text: '',
+    placeholder: undefined,
+    font: 'Arial',
+    pos: [0, (- 0.1)], 
+    draggable: false,
+    letterHeight: 0.035,
+    lineSpacing: 1.0,
+    size: [0.6, 0.08],  units: undefined, 
+    ori: 0.0,
+    color: 'black', colorSpace: 'rgb',
+    fillColor: 'white', borderColor: undefined,
+    languageStyle: 'LTR',
+    bold: false, italic: false,
+    opacity: undefined,
+    padding: 0.02,
+    alignment: 'top-left',
+    overflow: 'visible',
+    editable: true,
+    multiline: true,
+    anchor: 'center',
+    depth: -4.0 
   });
   
   row_done = new visual.ButtonStim({
@@ -1602,7 +1655,7 @@ async function experimentInit() {
     name: 'row_done',
     text: 'Готово',
     font: 'Arial',
-    pos: [0, (- 0.2)],
+    pos: [0, (- 0.27)],
     size: [0.3, 0.1],
     padding: null,
     anchor: 'center',
@@ -1614,7 +1667,7 @@ async function experimentInit() {
     colorSpace: 'rgb',
     borderWidth: 0.0,
     opacity: null,
-    depth: -2,
+    depth: -5,
     letterHeight: 0.04,
     bold: true,
     italic: false,
@@ -5587,14 +5640,39 @@ function row_entryRoutineBegin(snapshot) {
     // update component parameters for each repeat
     row_box.setText('');
     row_box.refresh();
+    group_box.setText('');
+    group_box.refresh();
     // reset row_done to account for continued clicks & clear times on/off
     row_done.reset()
+    // курсор при открытии экрана стоит в первом поле (без этой строки он оказывается во втором)
+    group_box.autofocus = false;
+    // Tab переводит курсор из одного поля в другое, Enter в первом поле переводит во второе; перенос строки в поля не попадает
+    window.magicRowKeys = function (e) {
+      try {
+        if ((e.key !== 'Tab' && e.key !== 'Enter') || e.isComposing) { return; }
+        var a = row_box._pixi && row_box._pixi._dom_input;
+        var b = group_box._pixi && group_box._pixi._dom_input;
+        var cur = document.activeElement;
+        if (!a || !b || (cur !== a && cur !== b)) { return; }
+        e.preventDefault();
+        if (e.key === 'Enter' && cur === b) { return; }
+        var next = (cur === a) ? b : a;
+        next.focus();
+        var rg = document.createRange(); rg.selectNodeContents(next); rg.collapse(false);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+      } catch (err) {}
+    };
+    document.addEventListener('keydown', window.magicRowKeys, true);
+    
     psychoJS.experiment.addData('row_entry.started', globalClock.getTime());
     row_entryMaxDuration = null
     // keep track of which components have finished
     row_entryComponents = [];
     row_entryComponents.push(row_text);
+    row_entryComponents.push(row_label);
     row_entryComponents.push(row_box);
+    row_entryComponents.push(group_label);
+    row_entryComponents.push(group_box);
     row_entryComponents.push(row_done);
     
     for (const thisComponent of row_entryComponents)
@@ -5628,6 +5706,21 @@ function row_entryRoutineEachFrame() {
     }
     
     
+    // *row_label* updates
+    if (t >= 0.0 && row_label.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      row_label.tStart = t;  // (not accounting for frame time here)
+      row_label.frameNStart = frameN;  // exact frame index
+      
+      row_label.setAutoDraw(true);
+    }
+    
+    
+    // if row_label is active this frame...
+    if (row_label.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
     // *row_box* updates
     if (t >= 0.0 && row_box.status === PsychoJS.Status.NOT_STARTED) {
       // keep track of start time/frame for later
@@ -5640,6 +5733,36 @@ function row_entryRoutineEachFrame() {
     
     // if row_box is active this frame...
     if (row_box.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
+    // *group_label* updates
+    if (t >= 0.0 && group_label.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      group_label.tStart = t;  // (not accounting for frame time here)
+      group_label.frameNStart = frameN;  // exact frame index
+      
+      group_label.setAutoDraw(true);
+    }
+    
+    
+    // if group_label is active this frame...
+    if (group_label.status === PsychoJS.Status.STARTED) {
+    }
+    
+    
+    // *group_box* updates
+    if (t >= 0.0 && group_box.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      group_box.tStart = t;  // (not accounting for frame time here)
+      group_box.frameNStart = frameN;  // exact frame index
+      
+      group_box.setAutoDraw(true);
+    }
+    
+    
+    // if group_box is active this frame...
+    if (group_box.status === PsychoJS.Status.STARTED) {
     }
     
     
@@ -5724,11 +5847,14 @@ function row_entryRoutineEnd(snapshot) {
     }
     psychoJS.experiment.addData('row_entry.stopped', globalClock.getTime());
     psychoJS.experiment.addData('row_box.text',row_box.text)
+    psychoJS.experiment.addData('group_box.text',group_box.text)
     psychoJS.experiment.addData('row_done.numClicks', row_done.numClicks);
     psychoJS.experiment.addData('row_done.timesOn', row_done.timesOn);
     psychoJS.experiment.addData('row_done.timesOff', row_done.timesOff);
     // Run 'End Routine' code from code_row
+    document.removeEventListener('keydown', window.magicRowKeys, true);
     psychoJS.experiment.addData('row_number', (row_box.text || '').trim());
+    psychoJS.experiment.addData('row_group', (group_box.text || '').trim());
     psychoJS.experiment.addData('row_time', t);
     
     // the Routine "row_entry" was not non-slip safe, so reset the non-slip timer

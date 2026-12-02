@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 This experiment was created using PsychoPy3 Experiment Builder (v2025.1.1),
-    on Tue Dec  1 21:50:12 2026
+    on Wed Dec  2 15:02:01 2026
 If you publish work using this script the most relevant publication is:
 
     Peirce J, Gray JR, Simpson S, MacAskill M, Höchenberger R, Sogo H, Kastman E, Lindeløv JK. (2019) 
@@ -130,7 +130,7 @@ def setupData(expInfo, dataDir=None):
     thisExp = data.ExperimentHandler(
         name=expName, version=expVersion,
         extraInfo=expInfo, runtimeInfo=None,
-        originPath='/home/claude/work/exp1201/site/magic_vkr.psyexp',
+        originPath='magic_vkr.psyexp',
         savePickle=True, saveWideText=True,
         dataFileName=dataDir + os.sep + filename, sortColumns='time'
     )
@@ -429,7 +429,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     
     # --- Initialize components for Routine "welcome" ---
     welcome_text = visual.TextBox2(
-         win, text='Здравствуйте! Это исследование о том, как люди принимают решения. Его проводит Арина Севрюк, магистрантка факультета психологии РАНХиГС. Прохождение займёт от 15 до 20 минут.\n\nПожалуйста, проверьте условия участия:\n\n•  вам исполнилось 18 лет\n•  вы открыли исследование на компьютере или ноутбуке с клавиатурой\n•  вы проходите его в первый раз (засчитывается одно полное прохождение)\n•  у вас есть 20 минут без перерывов, и вы не будете переключаться на другие вкладки и окна\n\nЕсли всё так, нажмите пробел.', placeholder='Type here...', font='Arial',
+         win, text='Здравствуйте! Это исследование о том, как люди принимают решения. Его проводит Арина Севрюк, магистрант факультета психологии РАНХиГС. Прохождение займёт от 15 до 20 минут.\n\nПожалуйста, проверьте условия участия:\n\n•  вам исполнилось 18 лет\n•  вы открыли исследование на компьютере или ноутбуке с клавиатурой\n•  вы проходите его в первый раз (засчитывается одно полное прохождение)\n•  у вас есть 20 минут без перерывов, и вы не будете переключаться на другие вкладки и окна\n\nЕсли всё так, нажмите пробел.', placeholder='Type here...', font='Arial',
          ori=0.0, pos=(0, -0.06), draggable=False,      letterHeight=0.03,
          size=(1.3, 0.62), borderWidth=2.0,
          color='white', colorSpace='rgb',
@@ -489,7 +489,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     
     # --- Initialize components for Routine "consent" ---
     consent_text = visual.TextBox2(
-         win, text='Участие добровольное. Вы можете прекратить его в любой момент, закрыв вкладку, и тогда ваши ответы не сохранятся.\n\nИмя и контакты не запрашиваются. Студенты, которые участвуют за баллы, в конце указывают номер строки в списке группы. Он нужен только для начисления баллов и не публикуется. Ответы анализируются в обобщённом виде, а обезличенные данные могут быть опубликованы вместе с результатами работы.\n\nПравильных и неправильных ответов здесь нет. Читайте текст на каждом экране и отвечайте так, как думаете. Программа отмечает ответы, данные без чтения заданий, и такие прохождения не засчитываются.\n\nЕсли связь с интернетом прервётся, продолжайте отвечать: ответы хранятся в браузере и отправляются на последнем экране. Страницу обновлять не нужно, иначе прохождение начнётся заново.\n\nВопросы можно задать исследователю в Telegram: @politgoo\n\nНажимая пробел, вы подтверждаете, что вам исполнилось 18 лет и что вы согласны участвовать.', placeholder='Type here...', font='Arial',
+         win, text='Участие добровольное. Вы можете прекратить его в любой момент, закрыв вкладку, и тогда ваши ответы не сохранятся.\n\nИмя и контакты не запрашиваются. Студенты, которые участвуют за баллы, в конце указывают номер строки и группу. Эти сведения нужны только для начисления баллов и не публикуются. Ответы анализируются в обобщённом виде, а обезличенные данные могут быть опубликованы вместе с результатами работы.\n\nПравильных и неправильных ответов здесь нет. Читайте текст на каждом экране и отвечайте так, как думаете. Если не читать задания, прохождение не засчитывается.\n\nЕсли связь с интернетом прервётся, продолжайте отвечать: ответы хранятся в браузере и отправляются на последнем экране. Страницу обновлять не нужно, иначе прохождение начнётся заново.\n\nВопросы можно задать исследователю в Telegram: @politgoo\n\nНажимая пробел, вы подтверждаете, что вам исполнилось 18 лет и что вы согласны участвовать.', placeholder='Type here...', font='Arial',
          ori=0.0, pos=(0, -0.07), draggable=False,      letterHeight=0.027,
          size=(1.3, 0.7), borderWidth=2.0,
          color='white', colorSpace='rgb',
@@ -1079,16 +1079,23 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     
     # --- Initialize components for Routine "row_entry" ---
     row_text = visual.TextStim(win=win, name='row_text',
-        text='Студенты РАНХиГС, которые хотят получить баллы за участие, введите номер вашей строки в списке группы. Если баллы вам не нужны, оставьте поле пустым и нажмите «Готово».',
+        text='Студенты РАНХиГС, которые хотят получить баллы за участие, введите номер вашей строки и группу. Если баллы вам не нужны, оставьте поля пустыми и нажмите «Готово».',
         font='Arial',
-        pos=(0, 0.25), draggable=False, height=0.03, wrapWidth=1.3, ori=0.0, 
+        pos=(0, 0.27), draggable=False, height=0.03, wrapWidth=1.3, ori=0.0, 
         color='white', colorSpace='rgb', opacity=None, 
         languageStyle='LTR',
         depth=0.0);
+    row_label = visual.TextStim(win=win, name='row_label',
+        text='Номер строки',
+        font='Arial',
+        pos=(0, 0.135), draggable=False, height=0.027, wrapWidth=1.0, ori=0.0, 
+        color='white', colorSpace='rgb', opacity=None, 
+        languageStyle='LTR',
+        depth=-1.0);
     row_box = visual.TextBox2(
-         win, text=None, placeholder='номер строки', font='Arial',
-         ori=0.0, pos=(0, 0.0), draggable=False,      letterHeight=0.035,
-         size=(0.5, 0.08), borderWidth=2.0,
+         win, text=None, placeholder=None, font='Arial',
+         ori=0.0, pos=(0, 0.07), draggable=False,      letterHeight=0.035,
+         size=(0.6, 0.08), borderWidth=2.0,
          color='black', colorSpace='rgb',
          opacity=None,
          bold=False, italic=False,
@@ -1099,11 +1106,34 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
          flipHoriz=False, flipVert=False, languageStyle='LTR',
          editable=True,
          name='row_box',
-         depth=-1, autoLog=True,
+         depth=-2, autoLog=True,
+    )
+    group_label = visual.TextStim(win=win, name='group_label',
+        text='Группа, например МОПЛ-125',
+        font='Arial',
+        pos=(0, -0.035), draggable=False, height=0.027, wrapWidth=1.0, ori=0.0, 
+        color='white', colorSpace='rgb', opacity=None, 
+        languageStyle='LTR',
+        depth=-3.0);
+    group_box = visual.TextBox2(
+         win, text=None, placeholder=None, font='Arial',
+         ori=0.0, pos=(0, -0.1), draggable=False,      letterHeight=0.035,
+         size=(0.6, 0.08), borderWidth=2.0,
+         color='black', colorSpace='rgb',
+         opacity=None,
+         bold=False, italic=False,
+         lineSpacing=1.0, speechPoint=None,
+         padding=0.02, alignment='top-left',
+         anchor='center', overflow='visible',
+         fillColor='white', borderColor=None,
+         flipHoriz=False, flipVert=False, languageStyle='LTR',
+         editable=True,
+         name='group_box',
+         depth=-4, autoLog=True,
     )
     row_done = visual.ButtonStim(win, 
         text='Готово', font='Arial',
-        pos=(0, -0.2),
+        pos=(0, -0.27),
         letterHeight=0.04,
         size=(0.3, 0.1), 
         ori=0.0
@@ -1115,7 +1145,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
         padding=None,
         anchor='center',
         name='row_done',
-        depth=-2
+        depth=-5
     )
     row_done.buttonClock = core.Clock()
     
@@ -4992,12 +5022,13 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     # create an object to store info about Routine row_entry
     row_entry = data.Routine(
         name='row_entry',
-        components=[row_text, row_box, row_done],
+        components=[row_text, row_label, row_box, group_label, group_box, row_done],
     )
     row_entry.status = NOT_STARTED
     continueRoutine = True
     # update component parameters for each repeat
     row_box.reset()
+    group_box.reset()
     # reset row_done to account for continued clicks & clear times on/off
     row_done.reset()
     # store start times for row_entry
@@ -5050,6 +5081,26 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
             # update params
             pass
         
+        # *row_label* updates
+        
+        # if row_label is starting this frame...
+        if row_label.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+            # keep track of start time/frame for later
+            row_label.frameNStart = frameN  # exact frame index
+            row_label.tStart = t  # local t and not account for scr refresh
+            row_label.tStartRefresh = tThisFlipGlobal  # on global time
+            win.timeOnFlip(row_label, 'tStartRefresh')  # time at next scr refresh
+            # add timestamp to datafile
+            thisExp.timestampOnFlip(win, 'row_label.started')
+            # update status
+            row_label.status = STARTED
+            row_label.setAutoDraw(True)
+        
+        # if row_label is active this frame...
+        if row_label.status == STARTED:
+            # update params
+            pass
+        
         # *row_box* updates
         
         # if row_box is starting this frame...
@@ -5067,6 +5118,46 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
         
         # if row_box is active this frame...
         if row_box.status == STARTED:
+            # update params
+            pass
+        
+        # *group_label* updates
+        
+        # if group_label is starting this frame...
+        if group_label.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+            # keep track of start time/frame for later
+            group_label.frameNStart = frameN  # exact frame index
+            group_label.tStart = t  # local t and not account for scr refresh
+            group_label.tStartRefresh = tThisFlipGlobal  # on global time
+            win.timeOnFlip(group_label, 'tStartRefresh')  # time at next scr refresh
+            # add timestamp to datafile
+            thisExp.timestampOnFlip(win, 'group_label.started')
+            # update status
+            group_label.status = STARTED
+            group_label.setAutoDraw(True)
+        
+        # if group_label is active this frame...
+        if group_label.status == STARTED:
+            # update params
+            pass
+        
+        # *group_box* updates
+        
+        # if group_box is starting this frame...
+        if group_box.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+            # keep track of start time/frame for later
+            group_box.frameNStart = frameN  # exact frame index
+            group_box.tStart = t  # local t and not account for scr refresh
+            group_box.tStartRefresh = tThisFlipGlobal  # on global time
+            win.timeOnFlip(group_box, 'tStartRefresh')  # time at next scr refresh
+            # add timestamp to datafile
+            thisExp.timestampOnFlip(win, 'group_box.started')
+            # update status
+            group_box.status = STARTED
+            group_box.setAutoDraw(True)
+        
+        # if group_box is active this frame...
+        if group_box.status == STARTED:
             # update params
             pass
         # *row_done* updates
@@ -5147,6 +5238,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     row_entry.tStopRefresh = tThisFlipGlobal
     thisExp.addData('row_entry.stopped', row_entry.tStop)
     thisExp.addData('row_box.text',row_box.text)
+    thisExp.addData('group_box.text',group_box.text)
     thisExp.addData('row_done.numClicks', row_done.numClicks)
     if row_done.numClicks:
        thisExp.addData('row_done.timesOn', row_done.timesOn)
@@ -5156,6 +5248,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
        thisExp.addData('row_done.timesOff', "")
     # Run 'End Routine' code from code_row
     thisExp.addData('row_number', (row_box.text or '').strip())
+    thisExp.addData('row_group', (group_box.text or '').strip())
     thisExp.addData('row_time', t)
     
     thisExp.nextEntry()
